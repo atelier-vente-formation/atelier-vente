@@ -1,10 +1,11 @@
 // Atelier vente : fonctionnement hors connexion
-const CACHE = "atelier-vente-2026-12-05-5";
+const CACHE = "atelier-vente-2026-12-05-6";
 const ASSETS = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "livret-atelier-vente.pdf",
+  "verifier-atelier-vente.pdf",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
