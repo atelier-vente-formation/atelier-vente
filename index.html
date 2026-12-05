@@ -316,13 +316,14 @@ html.dys .hint{font-size:17px}
       <div class="chips" id="gForm" style="margin-bottom:4px"></div>
       <p class="hint" style="margin-top:0" id="gHint"></p>
       <p class="hint">Pour les observateurs : on coche ce qu'on a vu ou entendu, sans juger. Les faits servent au débrief.</p>
-      <p class="hint">Version papier : grilles vierges dans le <a href="livret-atelier-vente.pdf" target="_blank" rel="noopener">livret à imprimer</a>.</p>
+      <p class="hint">Version papier : grille vierge dans le <a id="gLink" href="livret-atelier-vente.pdf#page=45" target="_blank" rel="noopener">livret à imprimer</a> (<span id="gPage">page 45</span>).</p>
       <div id="grille"></div>
       <label for="vu">Ce que j'ai vu ou entendu (faits, phrases exactes)</label><textarea id="vu"></textarea>
       <label for="qv">Une question à poser au vendeur pendant le débrief</label><input id="qv">
       <details class="eval" id="evalF">
         <summary>Évaluation de la formatrice</summary>
         <p class="hint" style="margin-top:6px">Réservée à la formatrice : le niveau atteint sur chaque compétence.</p>
+        <p class="hint">Version papier : fiche d'évaluation vierge dans le <a id="eLink" href="livret-atelier-vente.pdf#page=48" target="_blank" rel="noopener">livret à imprimer</a> (<span id="ePage">page 48</span>).</p>
         <div id="evalG"></div>
         <label for="forts">Points forts</label><textarea id="forts"></textarea>
         <label for="axes">Axes de progrès</label><textarea id="axes"></textarea>
@@ -341,6 +342,7 @@ html.dys .hint{font-size:17px}
       <form class="panel" id="fiche" style="margin-top:24px">
         <h3>Fiche client</h3>
         <p class="hint" style="margin-top:0">À compléter par le stagiaire après la réclamation. Client fictif : aucune donnée réelle.</p>
+        <p class="hint" style="margin-top:6px">Version papier : fiche vierge dans le <a href="livret-atelier-vente.pdf#page=51" target="_blank" rel="noopener">livret à imprimer</a> (page 51).</p>
         <label for="fNom">Client (nom fictif)</label><input id="fNom">
         <label for="fAchat">Achat concerné</label><input id="fAchat">
         <label for="fMotif">Motif de la réclamation</label><textarea id="fMotif"></textarea>
@@ -698,11 +700,11 @@ const NROWS=[["secteur","Votre entreprise"],["inter","Interlocuteur"],["objectif
 const EROWS=[["event","Événement"],["evsit","Situation"],["inter","Interlocuteur"]];
 let nS={secteur:"Éditeur de logiciel de gestion pour les TPE",inter:"Client fidèle tenté par un concurrent",objectif:"Renouveler un contrat qui arrive à échéance",marge:"Toute concession doit avoir une contrepartie (volume, durée, paiement)",nbesoin:"Veut surtout un interlocuteur disponible"},nHid=true;
 let eS={event:"Webinaire de démonstration",evsit:"Convaincre un prospect hésitant de venir",inter:"Gérant d'une TPE, pressé et polyvalent"};
-const ndrcText=()=>"BTS NDRC · Négociation-vente\n"+NROWS.map(([k,n])=>n+" : "+nS[k]).join("\n")+"\n\nÉvénement commercial\n"+EROWS.map(([k,n])=>n+" : "+eS[k]).join("\n");
+const ndrcText=()=>"BTS NDRC · Négociation-vente\n"+NROWS.map(([k,n])=>n+" : "+nS[k]).join("\n")+"\n\nÉvénement commercial (même entreprise : "+nS.secteur+")\n"+EROWS.map(([k,n])=>n+" : "+eS[k]).join("\n");
 const rowsHtml=(rows,o,hk,hidden)=>rows.map(([k,n])=>'<div class="line'+(k===hk&&hidden?" hid":"")+'"><b>'+n+'</b><span>'+esc(o[k])+'</span><button class="btn ghost sm" data-k="'+k+'" aria-label="Changer : '+n+'">Changer</button></div>').join("");
-const renderN=()=>{$("#nScen").innerHTML=rowsHtml(NROWS,nS,"nbesoin",nHid);$("#nScen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;nS[k]=other(list(k),nS[k]);renderN();setCur(ndrcText())}));$("#nHid").textContent=nHid?"Montrer le besoin caché":"Cacher le besoin caché";setTip("nTips",INTER_TIPS[nS.inter]||"")};
-const renderE=()=>{setTip("eTips",EV_TIPS[eS.evsit]||"");$("#eScen").innerHTML=rowsHtml(EROWS,eS,"",false);$("#eScen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;eS[k]=other(list(k),eS[k]);renderE();setCur(ndrcText())}))};
-$("#nNew").addEventListener("click",()=>{NROWS.forEach(([k])=>nS[k]=pick(list(k)));nHid=true;renderN();pop($("#nego"));t1.set(20);setCur(ndrcText())});
+const renderN=()=>{$("#nScen").innerHTML=rowsHtml(NROWS,nS,"nbesoin",nHid);$("#nScen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;nS[k]=other(list(k),nS[k]);renderN();if(k==="secteur")renderE();setCur(ndrcText())}));$("#nHid").textContent=nHid?"Montrer le besoin caché":"Cacher le besoin caché";setTip("nTips",INTER_TIPS[nS.inter]||"")};
+const renderE=()=>{setTip("eTips",EV_TIPS[eS.evsit]||"");$("#eScen").innerHTML='<div class="line"><b>Votre entreprise</b><span>'+esc(nS.secteur)+' <em style="opacity:.7">(la même qu\'en situation 1)</em></span></div>'+rowsHtml(EROWS,eS,"",false);$("#eScen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;eS[k]=other(list(k),eS[k]);renderE();setCur(ndrcText())}))};
+$("#nNew").addEventListener("click",()=>{NROWS.forEach(([k])=>nS[k]=pick(list(k)));EROWS.forEach(([k])=>eS[k]=pick(list(k)));nHid=true;renderN();renderE();pop($("#nego"));pop($("#event"));t1.set(20);setCur(ndrcText())});
 $("#eNew").addEventListener("click",()=>{EROWS.forEach(([k])=>eS[k]=pick(list(k)));renderE();pop($("#event"));t1.set(20);setCur(ndrcText())});
 $("#nHid").addEventListener("click",()=>{nHid=!nHid;renderN()});
 $("#nGo").addEventListener("click",()=>{t1.set(20);t1.start()});
@@ -743,7 +745,7 @@ const renderGrille=()=>{
   $("#evalG").innerHTML=CRIT.map(([c],i)=>'<div class="crit"><b>'+esc(c)+'</b><div>'+LV.map((l,j)=>'<button class="lv" aria-pressed="'+(notes[i]===j)+'" data-i="'+i+'" data-j="'+j+'">'+l+'</button>').join("")+'</div></div>').join("");
   $("#evalG").querySelectorAll(".lv").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=+b.dataset.j;notes[i]=notes[i]===j?undefined:j;renderGrille()}));
 };
-function setGrille(f){gForm=f;CRIT=GRILLES[f].c;notes={};seen={};$("#gHint").textContent=GRILLES[f].h;$("#gForm").innerHTML=FORMS.map(x=>'<button class="chip" aria-pressed="'+(x===f)+'" data-g="'+esc(x)+'">'+esc(x)+'</button>').join("");$("#gForm").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>setGrille(b.dataset.g)));renderGrille()}
+function setGrille(f){gForm=f;CRIT=GRILLES[f].c;notes={};seen={};$("#gHint").textContent=GRILLES[f].h;{const i=Math.max(0,FORMS.indexOf(f));$("#gLink").href="livret-atelier-vente.pdf#page="+(45+i);$("#gPage").textContent="page "+(45+i);$("#eLink").href="livret-atelier-vente.pdf#page="+(48+i);$("#ePage").textContent="page "+(48+i)}$("#gForm").innerHTML=FORMS.map(x=>'<button class="chip" aria-pressed="'+(x===f)+'" data-g="'+esc(x)+'">'+esc(x)+'</button>').join("");$("#gForm").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>setGrille(b.dataset.g)));renderGrille()}
 setForm(FORMS[0]);
 const copy=(txt,m,okTxt)=>{const ok=()=>{m.textContent=okTxt},ko=()=>{m.textContent="Copie impossible ici : sélectionne le texte à la main."};try{navigator.clipboard.writeText(txt).then(ok,ko)}catch(e){ko()}setTimeout(()=>{m.textContent=""},3000)};
 $("#resetGrille").addEventListener("click",()=>{notes={};seen={};["vu","qv","forts","axes"].forEach(id=>$("#"+id).value="");renderGrille()});
