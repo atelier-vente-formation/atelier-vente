@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier vente</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b4532f">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier vente">
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-600.woff2) format("woff2");font-weight:400 650;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-700.woff2) format("woff2");font-weight:651 900;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(fonts/nunito-sans-400.woff2) format("woff2");font-weight:300 450;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(fonts/nunito-sans-600.woff2) format("woff2");font-weight:451 650;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(fonts/nunito-sans-700.woff2) format("woff2");font-weight:651 750;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(fonts/nunito-sans-800.woff2) format("woff2");font-weight:751 900;font-display:swap}
+</style>
+<style>
+/* VOICE everyday, warm: a trainer's tool that feels like a lovely object
+   IDEA a bohemian living room: terracotta wall, ochre sun, dried-grass sprigs, rounded arches
+   PICTURE the drawn situation card as an arch-topped panel, the header as a boho wall with sun and leaves
+   COLOUR sand ground, terracotta, ochre, sage leaves, deep brown ink; night = same room by lamplight
+   TYPE Fraunces (soft serif) for titles + Nunito Sans for text and controls
+   LAYOUT laptop: decorated band with title and tabs, card 60% / timer 40%; phone: title, card, timer, controls */
+:root{color-scheme:light dark;--bg:light-dark(#f6ecdd,#211711);--ink:light-dark(#3b2a1f,#f6ecdd);--soft:light-dark(#7a6150,#cdb8a4);--red:light-dark(#b4532f,#e3825a);--redink:#fffaf2;--panel:light-dark(#fffaf2,#2d2119);--line:light-dark(#e3cfb3,#4a3829);--yel:#e2a63b;--yelink:#3b2a1f;--sage:light-dark(#7c8d67,#a3b38c);--card:light-dark(#fbf1e3,#2a1e17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01em;line-height:1.05;margin:0}
+.top{position:relative;overflow:hidden;background:var(--red);color:var(--redink);padding:26px max(5vw,16px) 0}
+.deco{position:absolute;right:0;top:0;height:100%;width:min(46vw,520px);pointer-events:none}
+.top-in{position:relative}
+.dl{display:inline-block;margin-top:8px;background:var(--yel);color:var(--yelink);font-weight:800;text-decoration:none;border-radius:999px;padding:8px 16px}
+.dl:focus-visible{outline:3px solid #fffaf2;outline-offset:2px}
+.top-in{max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(34px,5vw,50px);font-weight:750}
+.top p{margin:6px 0 18px;max-width:34em;opacity:.95}
+@media(max-width:600px){.deco{opacity:.35}}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;white-space:nowrap}
+.tab{font:800 16px 'Nunito Sans',system-ui,sans-serif;border:0;background:transparent;color:var(--redink);padding:12px 16px;border-radius:18px 18px 0 0;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+.view[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border-radius:999px;font:600 15px 'Nunito Sans',system-ui,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sage);color:#fffaf2;border-color:var(--sage)}
+.tag{position:relative;background:var(--card);border-radius:clamp(60px,9vw,110px) clamp(60px,9vw,110px) 26px 26px;padding:clamp(40px,5vw,58px) clamp(22px,4vw,48px) 30px;border:2px solid var(--line);box-shadow:0 10px 0 -4px color-mix(in srgb,var(--line) 60%,transparent)}
+.tag+.tag{margin-top:20px}
+.tag::before{content:"";position:absolute;left:50%;top:14px;width:44px;height:22px;margin-left:-22px;border-radius:44px 44px 0 0;background:var(--yel);opacity:.85}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;justify-content:center}
+.tag h2{text-align:center}
+.pill{background:var(--red);color:var(--redink);font:800 14px 'Nunito Sans',system-ui,sans-serif;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.pill.y{background:var(--yel);color:var(--yelink)}
+.tag h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:16px;text-wrap:balance}
+.blk{margin:0 0 14px}
+.blk b{display:block;font:800 14px 'Nunito Sans',system-ui,sans-serif;color:var(--soft);margin-bottom:2px}
+.blk p{margin:0;max-width:62ch}
+.secret{border:2px dashed var(--sage);border-radius:18px;padding:12px 14px;background:var(--panel)}
+.secret p[hidden]{display:none}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:rotate(-2deg) translateY(8px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font:800 16px 'Nunito Sans',system-ui,sans-serif;border:0;border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:var(--redink)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{font-size:14px;padding:8px 12px;min-height:40px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:22px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.clock{font:650 clamp(56px,9vw,84px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:4px 0 12px}
+.bar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--red);transition:width .9s linear}
+.panel.done{background:var(--yel);color:var(--yelink)}
+.panel.done .bar i{background:var(--yelink)}
+.side{display:grid;gap:16px}
+.hint{color:var(--soft);font-size:15px;margin:8px 0 0}
+.panel.done .hint{color:var(--yelink)}
+.line{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line b{font:800 14px 'Nunito Sans',system-ui,sans-serif;color:var(--soft)}
+.line span{font-size:19px;font-weight:600}
+.line.hid span{filter:blur(7px);user-select:none}
+@media(max-width:600px){.line{grid-template-columns:minmax(0,1fr) auto}.line b{grid-column:1/-1}}
+.obj{font:650 clamp(24px,3.4vw,32px)/1.15 Fraunces,Georgia,serif;margin:6px 0 10px;text-wrap:balance}
+.crit{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.crit div{display:flex;flex-wrap:wrap;gap:6px}
+.lv{font:600 14px 'Nunito Sans',system-ui,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:40px;cursor:pointer}
+.lv[aria-pressed=true]{background:var(--red);color:var(--redink);border-color:var(--red)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{border-radius:14px !important;font:16px 'Nunito Sans',system-ui,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.mine{list-style:none;padding:0;margin:12px 0 0}
+.mine li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.msg{font-weight:600;color:var(--red);min-height:1.5em;margin-top:8px}
+.steps{margin:0;padding-left:1.2em}
+.steps li{margin-bottom:6px}
+.cur{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;white-space:pre-line}
+.ind{display:flex;flex-wrap:wrap;gap:6px}
+.ck{font:600 15px 'Nunito Sans',system-ui,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:40px;cursor:pointer;text-align:start}
+.ck[aria-pressed=true]{background:var(--sage);color:#fffaf2;border-color:var(--sage)}
+.ck[aria-pressed=true]::before{content:"✓ "}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{font:700 18px 'Nunito Sans',system-ui,sans-serif;text-align:start;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:18px;padding:12px 16px;min-height:52px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--yel);color:var(--yelink);font-weight:800}
+.opt.good{background:var(--sage);border-color:var(--sage);color:#fffaf2}
+.opt.bad{opacity:.55;text-decoration:line-through}
+.q{font:650 clamp(24px,3.2vw,34px)/1.2 Fraunces,Georgia,serif;text-align:center;margin:0 0 18px;text-wrap:balance}
+.ans{border-top:2px dashed var(--line);margin-top:18px;padding-top:14px}
+.ans[hidden]{display:none}
+.ans strong{font:650 clamp(22px,3vw,30px)/1.2 Fraunces,Georgia,serif;display:block;margin-bottom:6px;color:var(--red)}
+.glab{font:800 13px 'Nunito Sans',sans-serif;color:var(--soft);align-self:center;margin-right:4px}
+.team{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.team input{font-weight:700}
+.team output{font:650 32px Fraunces,Georgia,serif;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.flow{margin:0 0 18px}
+.flow h3{font-size:18px;margin-bottom:8px}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:st}
+.flow li{counter-increment:st;position:relative;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 48px;font-size:15px;line-height:1.4}
+.flow li::before{content:counter(st);position:absolute;top:50%;margin-top:-11px;left:14px;width:22px;height:22px;border-radius:50%;background:var(--yel);color:var(--yelink);font:800 13px/22px 'Nunito Sans',sans-serif;text-align:center}
+.tips{margin-top:14px}
+.tips p{margin:8px 0 0;background:var(--panel);border-left:4px solid var(--sage);border-radius:10px;padding:10px 12px}
+.tips p[hidden]{display:none}
+.eval{margin-top:18px;border:2px solid var(--line);border-radius:20px;padding:12px 16px;background:var(--card)}
+.eval summary{font:650 18px Fraunces,Georgia,serif;cursor:pointer;min-height:32px}
+</style>
+</head>
+<body>
+<header class="top"><svg class="deco" viewBox="0 0 520 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <defs>
+    <g id="leaf"><path d="M0 0c10-14 26-18 40-14c-8 12-24 18-40 14z"/></g>
+    <g id="sprig"><path d="M0 0C6-50 10-100 30-150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><use href="#leaf" transform="translate(4 -30) rotate(-70)"/><use href="#leaf" transform="translate(6 -34) rotate(-110) scale(1 -1)"/><use href="#leaf" transform="translate(10 -62) rotate(-65)"/><use href="#leaf" transform="translate(12 -66) rotate(-115) scale(1 -1)"/><use href="#leaf" transform="translate(17 -94) rotate(-60)"/><use href="#leaf" transform="translate(19 -98) rotate(-120) scale(1 -1)"/><use href="#leaf" transform="translate(26 -126) rotate(-55)"/></g>
+  </defs>
+  <path d="M300 220V120a110 110 0 0 1 220 0v100z" fill="#c9693f"/>
+  <circle cx="410" cy="112" r="46" fill="#e2a63b"/>
+  <path d="M340 220c20-40 120-40 140 0z" fill="#9d4527"/>
+  <g fill="#a3b38c" color="#a3b38c"><use href="#sprig" transform="translate(330 220) rotate(-8)"/><use href="#sprig" transform="translate(352 222) rotate(10) scale(.8)"/></g>
+  <g fill="#f1dcc0" color="#f1dcc0" opacity=".9"><use href="#sprig" transform="translate(488 222) rotate(-22) scale(.9)"/><use href="#sprig" transform="translate(500 222) rotate(4) scale(.7)"/></g>
+  <g fill="#fffaf2" opacity=".18"><circle cx="250" cy="40" r="3"/><circle cx="276" cy="70" r="2"/><circle cx="232" cy="96" r="2.5"/><circle cx="268" cy="140" r="2"/></g>
+</svg><div class="top-in">
+  <h1>Atelier vente</h1>
+  <p>Mises en situation pour le titre pro Conseiller de vente et le BTS NDRC : vente, négociation, réclamation, débrief. <a class="dl" href="livret-atelier-vente.pdf" target="_blank" rel="noopener">Ouvrir le livret à imprimer (PDF)</a></p>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-v="examen">Entraînement examen</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="express">Situations express</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="grille">Grille et fiche client</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="jeux">Quiz et jeux</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="perso">Mes cartes</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="aide">Mode d'emploi</button>
+  </nav>
+</div></header>
+<main>
+<section class="view" id="v-examen">
+  <div class="chips" id="form"></div>
+  <div class="grid">
+    <div id="tpBox">
+      <p class="hint" style="margin:0 0 12px">Sur le modèle de l'épreuve du bloc 2 : le stagiaire choisit son univers, puis enchaîne un entretien de vente de 15 minutes et un entretien de réclamation de 15 minutes. La formatrice (ou un stagiaire) joue le client.</p>
+      <div class="flow"><h3>Déroulé de l'exercice</h3><ol><li>Le stagiaire choisit son univers. On tire le produit et le client.</li>
+          <li>Seul le « client » regarde le besoin caché et la consigne secrète.</li>
+          <li>15 minutes d'entretien de vente, avec une objection surprise si besoin.</li>
+          <li>15 minutes de réclamation, puis le stagiaire remplit la fiche client.</li>
+          <li>Débrief avec la grille : le vendeur d'abord, puis le client, puis les observateurs.</li></ol></div>
+      <div class="chips" id="univ"></div>
+      <article class="tag" id="vente">
+        <div class="meta"><span class="pill">Partie 1 · Entretien de vente</span><span class="pill y">15 min</span></div>
+        <h2 id="vTitle"></h2>
+        <div id="scen"></div>
+        <div class="tips"><button class="btn ghost sm" data-tip="vTips">Voir des conseils pour ce client</button><p id="vTips" hidden></p></div>
+        <div class="row">
+          <button class="btn red" id="newScen">Nouveau tirage</button>
+          <button class="btn ghost" id="toggleHid">Montrer le besoin caché</button>
+          <button class="btn ghost" id="go1">Lancer les 15 min</button>
+        </div>
+      </article>
+      <article class="tag" id="recl">
+        <div class="meta"><span class="pill">Partie 2 · Réclamation</span><span class="pill y">15 min</span></div>
+        <h2>Le client revient</h2>
+        <div class="blk"><b>Motif de la réclamation</b><p id="rTxt"></p></div>
+        <div class="blk secret"><b>Consigne secrète du client</b><p id="rSec" hidden></p><button class="btn ghost sm" id="rShow" style="margin-top:6px">Montrer au client</button></div>
+        <div class="tips" style="margin:0 0 14px"><button class="btn ghost sm" data-tip="rTips">Voir des pistes pour cette réclamation</button><p id="rTips" hidden></p></div>
+        <div class="blk"><b>Attendu du vendeur</b><p>Écouter sans se justifier, reformuler, s'excuser pour la gêne, proposer une solution conforme à la politique du magasin, solliciter le responsable si la demande dépasse ses compétences, puis compléter la fiche client.</p></div>
+        <div class="row">
+          <button class="btn red" id="newRecl">Autre réclamation</button>
+          <button class="btn ghost" id="go2">Lancer les 15 min</button>
+        </div>
+      </article>
+    </div>
+    <div id="ndrcBox" hidden>
+      <p class="hint" style="margin:0 0 12px">Sur le modèle de la simulation de l'épreuve E4 : une négociation-vente avec accompagnement de la relation client, puis l'organisation et l'animation d'un événement commercial. Environ 20 minutes chacune, débrief compris. Le jury, ici la formatrice ou un stagiaire, joue le client.</p>
+      <div class="flow"><h3>Déroulé de l'exercice</h3><ol><li>On tire l'entreprise, l'interlocuteur, l'objectif et la marge de manœuvre. Le stagiaire a quelques minutes pour préparer.</li>
+          <li>Seul le « client » regarde le besoin caché.</li>
+          <li>Négociation : aucune concession sans contrepartie, et une objection surprise si besoin.</li>
+          <li>Puis la situation événement : inviter, convaincre, obtenir un engagement.</li>
+          <li>Débrief avec la grille BTS NDRC.</li></ol></div>
+      <article class="tag" id="nego">
+        <div class="meta"><span class="pill">Situation 1 · Négociation-vente</span><span class="pill y">20 min</span></div>
+        <h2>La négociation</h2>
+        <div id="nScen"></div>
+        <div class="tips"><button class="btn ghost sm" data-tip="nTips">Voir des conseils pour cet interlocuteur</button><p id="nTips" hidden></p></div>
+        <div class="row">
+          <button class="btn red" id="nNew">Nouveau tirage</button>
+          <button class="btn ghost" id="nHid">Montrer le besoin caché</button>
+          <button class="btn ghost" id="nGo">Lancer les 20 min</button>
+        </div>
+      </article>
+      <article class="tag" id="event">
+        <div class="meta"><span class="pill">Situation 2 · Événement commercial</span><span class="pill y">20 min</span></div>
+        <h2>L'événement</h2>
+        <div id="eScen"></div>
+        <div class="tips"><button class="btn ghost sm" data-tip="eTips">Voir des pistes pour cette situation</button><p id="eTips" hidden></p></div>
+        <div class="blk" style="margin-top:12px"><b>Attendu du vendeur</b><p>Présenter l'événement en partant de l'intérêt du client, lever ses freins, obtenir un engagement concret (inscription, rendez-vous, coordonnées) et prévoir la relance.</p></div>
+        <div class="row">
+          <button class="btn red" id="eNew">Nouveau tirage</button>
+          <button class="btn ghost" id="eGo">Lancer les 20 min</button>
+        </div>
+      </article>
+    </div>
+    <div class="side">
+      <div class="panel" id="tm1"></div>
+      <div class="panel" id="ob1"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-express" hidden>
+  <div class="chips" id="cats"></div>
+  <div class="grid">
+    <div>
+      <article class="tag" id="card"></article>
+      <div class="row">
+        <button class="btn red" id="draw">Piocher une situation</button>
+        <button class="btn ghost" id="prev">Situation précédente</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel" id="tm2"></div>
+      <div class="panel" id="ob2"></div>
+      <div class="panel"><h3>À quoi ça sert</h3><p class="hint" style="margin:0">Des situations courtes, de 3 à 5 minutes, pour travailler une compétence à la fois avant de passer à l'entraînement complet.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-grille" hidden>
+  <div class="two">
+    <div class="panel">
+      <h3>Grille d'observation</h3>
+      <div class="chips" id="gForm" style="margin-bottom:4px"></div>
+      <p class="hint" style="margin-top:0" id="gHint"></p>
+      <p class="hint">Pour les observateurs : on coche ce qu'on a vu ou entendu, sans juger. Les faits servent au débrief.</p>
+      <p class="hint">Version papier : grilles vierges dans le <a href="livret-atelier-vente.pdf" target="_blank" rel="noopener">livret à imprimer</a>.</p>
+      <div id="grille"></div>
+      <label for="vu">Ce que j'ai vu ou entendu (faits, phrases exactes)</label><textarea id="vu"></textarea>
+      <label for="qv">Une question à poser au vendeur pendant le débrief</label><input id="qv">
+      <details class="eval" id="evalF">
+        <summary>Évaluation de la formatrice</summary>
+        <p class="hint" style="margin-top:6px">Réservée à la formatrice : le niveau atteint sur chaque compétence.</p>
+        <div id="evalG"></div>
+        <label for="forts">Points forts</label><textarea id="forts"></textarea>
+        <label for="axes">Axes de progrès</label><textarea id="axes"></textarea>
+      </details>
+      <div class="row">
+        <button class="btn" id="copyBilan">Copier le bilan</button>
+        <button class="btn ghost" id="resetGrille">Effacer la grille</button>
+      </div>
+      <p class="msg" id="m2" aria-live="polite"></p>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Situation jouée</h3>
+        <div class="cur" id="curSit"></div>
+      </div>
+      <form class="panel" id="fiche" style="margin-top:24px">
+        <h3>Fiche client</h3>
+        <p class="hint" style="margin-top:0">À compléter par le stagiaire après la réclamation. Client fictif : aucune donnée réelle.</p>
+        <label for="fNom">Client (nom fictif)</label><input id="fNom">
+        <label for="fAchat">Achat concerné</label><input id="fAchat">
+        <label for="fMotif">Motif de la réclamation</label><textarea id="fMotif"></textarea>
+        <label for="fSol">Solution proposée</label><textarea id="fSol"></textarea>
+        <label for="fSuivi">Suivi prévu (rappel, date, responsable informé…)</label><input id="fSuivi">
+        <div class="row"><button class="btn" type="button" id="copyFiche">Copier la fiche</button><button class="btn ghost" type="reset">Vider</button></div>
+        <p class="msg" id="m3" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-jeux" hidden>
+  <p class="hint" style="margin:0 0 12px">Quand l'attention baisse : des jeux calmes, en équipes, pour réviser ou pour souffler un peu en restant dans le métier. À projeter ou à lire à voix haute.</p>
+  <div class="chips" id="games"></div>
+  <div class="grid">
+    <div>
+      <article class="tag" id="gcard"></article>
+      <div class="row" id="gbtns"></div>
+    </div>
+    <div class="side">
+      <div class="panel" id="score">
+        <h3>Score</h3>
+        <div id="teams"></div>
+        <div class="row"><button class="btn ghost sm" id="sReset">Remettre à zéro</button></div>
+      </div>
+      <div class="panel" id="tm3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-perso" hidden>
+  <p class="hint" style="margin-top:0">Ajoute tes propres cartes. Elles se mélangent aux autres et restent enregistrées dans ce navigateur, sur cet appareil.</p>
+  <div class="two">
+    <form class="panel" id="fAct">
+      <h3>Une situation express</h3>
+      <label for="aC">Compétence travaillée</label><select id="aC"></select>
+      <label for="aT">Titre</label><input id="aT" required maxlength="80">
+      <label for="aX">Contexte (lu par tous)</label><textarea id="aX" required></textarea>
+      <label for="aO">Objectif du vendeur</label><input id="aO" required maxlength="160">
+      <label for="aS">Consigne secrète du client</label><textarea id="aS"></textarea>
+      <label for="aD">Durée (minutes)</label><input id="aD" type="number" min="1" max="30" value="5">
+      <div class="row"><button class="btn red" type="submit">Ajouter</button></div>
+    </form>
+    <div>
+      <form class="panel" id="fJdr">
+        <h3>Un élément pour l'entraînement examen</h3>
+        <p class="hint" style="margin-top:0">Pour le titre pro comme pour le BTS NDRC.</p>
+        <label for="jL">Dans quelle pioche ?</label><select id="jL"></select>
+        <label for="jT">Texte</label><input id="jT" required maxlength="140">
+        <div class="row"><button class="btn red" type="submit">Ajouter</button></div>
+      </form>
+      <div class="panel" style="margin-top:24px"><h3>Mes cartes ajoutées</h3><ul class="mine" id="mine"></ul></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-aide" hidden>
+  <div class="two">
+    <div class="panel">
+      <h3>L'appli en deux mots</h3>
+      <p style="margin:0 0 6px">Des mises en situation de vente prêtes à jouer, pour le titre pro Conseiller de vente et le BTS NDRC, avec les réponses pour le débrief, des quiz et des jeux. Il n'y a rien à préparer : on choisit, on tire, on joue.</p>
+      <h3 style="margin-top:18px">Les onglets</h3>
+      <ul class="steps">
+        <li><b>Entraînement examen</b> : on choisit la formation, puis on tire une situation complète sur le modèle de l'épreuve (vente et réclamation pour le titre pro, négociation et événement pour le BTS).</li>
+        <li><b>Situations express</b> : des cartes courtes, de 3 à 5 minutes, pour travailler une compétence à la fois. On choisit une famille ou « Toutes », puis on pioche.</li>
+        <li><b>Grille et fiche client</b> : la grille des observateurs (des faits, sans note), l'évaluation réservée à la formatrice, et la fiche client à remplir après une réclamation.</li>
+        <li><b>Quiz et jeux</b> : pour réviser ou pour souffler quand l'attention baisse. Un tableau de score pour deux équipes et un minuteur sont à côté.</li>
+        <li><b>Mes cartes</b> : pour ajouter ses propres situations, objections ou éléments de tirage, si on le souhaite. C'est facultatif.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Une séance type</h3>
+        <ol class="steps">
+          <li>Ouvrir « Entraînement examen » ou « Situations express », et tirer une situation.</li>
+          <li>Désigner un vendeur, un client et des observateurs.</li>
+          <li>Montrer la consigne secrète ou le besoin caché au client seulement.</li>
+          <li>Lancer le minuteur. Piocher une objection surprise si on veut corser.</li>
+          <li>Débrief : le vendeur, puis le client, puis les observateurs avec la grille. Les boutons « Voir des pistes » donnent des idées de réponses.</li>
+        </ol>
+      </div>
+      <div class="panel" style="margin-top:24px">
+        <h3>Bon à savoir</h3>
+        <ul class="steps">
+          <li>Les réponses et les pistes sont cachées : elles s'affichent seulement quand on clique sur « Voir… ».</li>
+          <li>Les cartes ne reviennent pas tant que tout le paquet n'est pas passé. Le compteur, par exemple « 5 / 24 », indique où on en est.</li>
+          <li>Les cartes ajoutées dans « Mes cartes » restent sur l'appareil où on les a créées.</li>
+          <li>Le livret à imprimer reprend tout le contenu : cartes à découper, grilles vierges, quiz et corrigés.</li>
+          <li>Pour projeter en classe, on peut agrandir l'affichage avec le zoom du navigateur (Ctrl et +).</li>
+          <li><b>Pour l'installer sur le téléphone</b> : ouvrir le lien, puis choisir « Ajouter à l'écran d'accueil » dans le menu du navigateur (sur iPhone, avec Safari, bouton Partager). L'appli s'ouvre alors comme les autres, et elle fonctionne aussi sans connexion.</li>
+          <li>Les mises à jour arrivent toutes seules, la prochaine fois qu'on ouvre l'appli avec une connexion.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+const UNIV=["Alimentation","Équipement de la personne","Équipement de la maison"];
+const PROD={
+"Alimentation":["Un fromage AOP à la coupe","Un vin pour un repas de fête","Un plateau de fruits de mer à commander","Un café en grains bio","Un coffret d'épicerie fine à offrir","Une bûche pâtissière pour Noël"],
+"Équipement de la personne":["Un manteau d'hiver","Des chaussures de running","Une montre connectée","Un sac à main en cuir","Une tenue pour un mariage","Des lunettes de soleil"],
+"Équipement de la maison":["Un canapé","Un aspirateur sans fil","Une machine à café expresso","Un matelas","Un robot cuiseur","Une lampe design"]
+};
+const RECL={
+"Alimentation":[["Le client a découvert à la maison qu'un produit acheté hier était périmé.","Vous êtes vexé plus qu'en colère. Un remboursement et un mot d'excuse sincère vous suffisent."],["La commande drive était incomplète : il manquait deux articles.","Vous avez dû refaire des courses ailleurs. Vous voulez un geste, pas seulement le remboursement."],["Le plateau commandé pour une fête n'était pas prêt à l'heure convenue.","Vous êtes très énervé : vos invités attendaient. Vous demandez à voir le responsable."],["Le vin conseillé la semaine dernière était bouchonné.","Vous doutez désormais des conseils du vendeur. Vous restez fidèle si on vous rassure."]],
+"Équipement de la personne":[["Les chaussures se sont décollées après un mois.","Vous voulez un remboursement. Vous acceptez un échange si on vous explique la garantie."],["Le vêtement commandé sur le site est trop petit, le client veut l'échanger en magasin.","Vous n'avez plus l'emballage d'origine et vous craignez qu'on refuse."],["La montre connectée ne se synchronise pas avec le téléphone.","Vous n'êtes pas à l'aise avec la technologie et vous ne voulez pas paraître bête."],["Le client veut rendre un article sans ticket, hors délai.","Vous insistez beaucoup. La bonne réponse dépasse le vendeur : il doit solliciter son responsable."]],
+"Équipement de la maison":[["Le canapé a été livré avec un accroc sur l'accoudoir.","Vous ne voulez pas attendre six semaines pour un nouveau. Une réparation rapide vous conviendrait."],["La batterie de l'aspirateur ne tient plus que cinq minutes après deux mois.","Vous voulez un remboursement. Vous acceptez un échange immédiat."],["La couleur du meuble reçu ne ressemble pas à la photo du site.","Vous vous sentez trompé par la photo. Vous restez si on prend au sérieux votre déception."],["Il manque une pièce dans le meuble en kit.","Vous avez perdu votre samedi. Un envoi rapide de la pièce et un petit geste vous calment."]]
+};
+const J={
+profil:{n:"Client",l:["Pressé, ne veut pas perdre de temps","Méfiant, a déjà été déçu","Indécis, hésite entre deux options","Bavard, s'éloigne du sujet","Expert, connaît très bien le produit","Économe, focalisé sur le prix","Accompagné d'une personne qui n'est pas d'accord","Réservé, parle peu","Cherche un cadeau pour quelqu'un d'autre"]},
+contexte:{n:"Parcours",l:["A repéré le produit sur le site de l'enseigne","Compare les prix sur son téléphone en rayon","Vient retirer une commande passée en ligne","Vient sur le conseil d'un ami","A vu une publicité sur les réseaux sociaux","Revient pour la deuxième fois, sans avoir décidé"]},
+besoin:{n:"Besoin caché",l:["Veut surtout être rassuré sur le service après-vente","A un budget plus serré qu'il ne le dit","Achète pour faire bonne impression","Devra convaincre quelqu'un d'autre ensuite","Cherche à gagner du temps au quotidien","A peur de se tromper","Tient à un produit écologique ou local","A besoin du produit très vite"]},
+obj:{n:"Objection",l:["C'est trop cher.","Je vais réfléchir.","J'ai vu moins cher sur internet.","Je dois en parler à mon conjoint.","Je n'en ai pas besoin pour l'instant.","Votre concurrent me propose mieux.","J'ai déjà eu un problème avec votre enseigne.","Je préfère commander en ligne.","Je ne suis pas sûr que ce soit fait pour moi.","Le délai est trop long.","Je n'ai pas le temps, là.","Et si ça ne me va pas ?","Vous me faites un geste ?"]}
+};
+Object.assign(J,{
+secteur:{n:"Votre entreprise",l:["Fournisseur de matériel pour les artisans du bâtiment","Éditeur de logiciel de gestion pour les TPE","Grossiste en produits d'hygiène pour les collectivités","Distributeur de boissons pour les cafés-restaurants","Agence de communication locale","Concessionnaire de véhicules utilitaires","Banque, offre pour les professionnels","Cuisiniste, projets de cuisine pour particuliers"]},
+inter:{n:"Interlocuteur",l:["Gérant d'une TPE, pressé et polyvalent","Acheteur professionnel qui négocie tout","Nouveau prospect qui ne vous connaît pas","Client fidèle tenté par un concurrent","Décideur qui doit convaincre son associé","Responsable technique qui veut des preuves","Couple de particuliers avec un projet important"]},
+objectif:{n:"Objectif",l:["Conclure une première commande","Renouveler un contrat qui arrive à échéance","Faire monter le client en gamme","Reconquérir un client perdu","Obtenir un rendez-vous de démonstration","Vendre une offre complémentaire à un client existant"]},
+marge:{n:"Marge de manœuvre",l:["Remise maximale : 5 %","Aucune remise, mais la livraison peut être offerte","Paiement à 60 jours possible","Un mois d'essai gratuit possible","Formation offerte si signature aujourd'hui","Toute concession doit avoir une contrepartie (volume, durée, paiement)"]},
+nbesoin:{n:"Besoin caché",l:["Est jugé par sa direction sur les économies réalisées","A eu une mauvaise expérience avec votre concurrent","Manque de temps et veut une solution clé en main","A peur de s'engager sur une longue durée","Veut surtout un interlocuteur disponible","Doit présenter le projet à quelqu'un d'autre"]},
+event:{n:"Événement",l:["Journée portes ouvertes","Stand sur un salon professionnel","Soirée clients pour le lancement d'un nouveau produit","Webinaire de démonstration","Petit-déjeuner d'affaires","Atelier démonstration en magasin"]},
+evsit:{n:"Situation",l:["Inviter un client fidèle par téléphone","Convaincre un prospect hésitant de venir","Accueillir un visiteur sur place et découvrir son besoin","Relancer un visiteur après l'événement pour obtenir un rendez-vous"]}
+});
+const CATS=["Accueil","Conseil et vente","Objections","Vente additionnelle","Conclusion","Réclamation","Fidélisation","Omnicanal","Prospection","Négociation","Événement commercial"];
+/* [compétence, titre, contexte, objectif vendeur, consigne secrète client, durée] */
+const SITS=[
+["Accueil","Le client qui « regarde »","Un client entre dans un magasin de prêt-à-porter et parcourt les rayons sans but précis.","Engager la conversation sans être intrusif, et obtenir au moins une information sur ce qu'il cherche.","Au premier contact, répondez « Je regarde, merci ». Vous vous ouvrez seulement si le vendeur vous laisse de l'espace puis revient avec une question utile.",3],
+["Accueil","L'appel pour les horaires","Un client appelle le magasin pour connaître les horaires d'ouverture du samedi.","Répondre clairement, puis transformer l'appel en occasion de venir (produit à réserver, conseil, rendez-vous).","Vous cherchez en fait un aspirateur, mais vous ne le dites que si on vous pose la question.",3],
+["Conseil et vente","Le cadeau sans idée","Une cliente cherche un cadeau pour son père et n'a aucune idée.","Découvrir le besoin avec des questions ouvertes avant de proposer quoi que ce soit.","Votre père a 65 ans, adore son jardin et vient de prendre sa retraite. Budget : 50 €. Vous ne donnez ces informations que si on vous les demande.",5],
+["Conseil et vente","Le repas de fête","Un client cherche un vin pour un repas de famille, mais ne connaît rien au vin.","Adopter une posture d'expert-conseil sans jargon, et proposer un choix adapté au menu et au budget.","Vous servez une volaille, vous avez 15 € de budget et vous avez peur de passer pour un ignorant.",5],
+["Objections","« C'est trop cher »","Un client est intéressé par un vélo électrique à 1 800 €.","Défendre la valeur du produit sans baisser le prix.","Vous avez vu un modèle à 1 200 € sur internet. Vous vous laissez convaincre si le vendeur parle de l'entretien, de la garantie et de l'essai.",4],
+["Objections","« Je vais réfléchir »","Une cliente a essayé un manteau, il lui va bien, mais elle ne se décide pas.","Faire émerger le vrai frein derrière « je vais réfléchir ».","Le vrai frein : vous trouvez la couleur un peu triste mais vous n'osez pas le dire. Vous le dites seulement si le vendeur creuse avec tact.",4],
+["Vente additionnelle","Le smartphone tout neuf","Un client vient d'acheter un smartphone.","Proposer un accessoire ou une protection utile, sans forcer.","Vous acceptez une protection si on vous explique concrètement à quoi elle sert. Vous refusez tout si le vendeur insiste.",3],
+["Vente additionnelle","La rupture de stock","Une cliente demande un produit précis, qui est en rupture.","Proposer une alternative ou une commande, sans perdre la vente.","Vous en avez besoin pour samedi. Vous acceptez une alternative si elle est vraiment équivalente.",4],
+["Conclusion","Les deux canapés","Un couple hésite entre deux canapés depuis vingt minutes.","Aider le client à décider et conclure la vente.","Vous préférez le gris, mais le bleu est en promotion. Vous avez besoin qu'on vous aide à trancher.",4],
+["Réclamation","La cafetière en panne","Une cliente revient, énervée, avec une cafetière achetée il y a trois semaines qui ne fonctionne plus.","Écouter, reformuler, calmer, puis proposer une solution.","Vous voulez un remboursement. Vous acceptez un échange si vous vous sentez écoutée et pas soupçonnée.",5],
+["Réclamation","La remise exceptionnelle","Un client fidèle demande 20 % de remise sur un téléviseur, « parce qu'il vient souvent ».","Savoir dire ce qui est possible, et solliciter son responsable quand la demande dépasse ses compétences.","Vous insistez. Vous acceptez la réponse si le vendeur va chercher son responsable au lieu de refuser sèchement.",4],
+["Fidélisation","La carte de fidélité","Une cliente habituée passe en caisse pour un petit achat.","Proposer la carte de fidélité ou un service de l'enseigne en montrant l'intérêt pour elle.","Vous refusez si on vous demande trop d'informations personnelles d'un coup.",3],
+["Fidélisation","Le suivi après achat","Un client a acheté un matelas il y a quinze jours. Le vendeur l'appelle.","Prendre des nouvelles, vérifier la satisfaction, consolider la relation.","Vous êtes satisfait, mais vous avez un léger mal de dos le matin et vous hésitez à en parler.",3],
+["Omnicanal","Le retrait de commande","Un client vient retirer une commande passée sur le site de l'enseigne.","Vérifier la commande avec lui, le conseiller, et proposer un complément utile.","En voyant l'article, vous le trouvez plus petit que sur la photo du site.",4],
+["Omnicanal","Le comparateur en rayon","Un client montre au vendeur un prix plus bas trouvé sur son téléphone, chez un concurrent en ligne.","Valoriser ce que le magasin apporte (conseil, essai, service après-vente, disponibilité immédiate) sans dénigrer le concurrent.","La différence est de 30 €. Vous achetez si le vendeur vous donne une vraie raison de le faire ici.",4],
+["Omnicanal","Le retour d'un achat en ligne","Une cliente veut rendre en magasin un article acheté sur le site.","Connaître la procédure, rassurer la cliente et en profiter pour la conseiller.","Vous pensiez devoir le renvoyer par la poste et vous êtes agréablement surprise si tout se passe simplement.",3],
+["Prospection","Le barrage de l'accueil","Appel sortant vers une PME pour proposer des fournitures de bureau.","Passer l'accueil et obtenir un rendez-vous avec le responsable des achats.","Vous êtes à l'accueil et vous filtrez : « Nous avons déjà un fournisseur. » Vous transmettez si le vendeur est poli, précis et vous facilite la tâche.",5],
+["Prospection","La première visite","Un commercial rencontre pour la première fois le gérant d'un garage, qui ne l'attendait pas vraiment.","Créer la confiance, faire un premier diagnostic et obtenir un second rendez-vous.","Vous avez dix minutes devant vous. Vous accordez un rendez-vous si le commercial vous pose de vraies questions sur votre activité.",5],
+["Négociation","La demande de remise","Un client professionnel accepte l'offre mais demande 10 % de remise pour signer.","Ne rien céder sans contrepartie (volume, durée d'engagement, mode de paiement).","Vous accepteriez 5 % contre un engagement d'un an. Vous ne le proposez pas vous-même.",5],
+["Négociation","La caisse à changer","La gérante d'une boulangerie contacte un fournisseur de logiciels de caisse : « Je veux changer de caisse. »","Comprendre pourquoi elle veut changer et ce qui compte vraiment pour elle, avant de proposer.","Votre caisse actuelle plante le samedi matin et la file d'attente déborde. Vous avez peur de la formation de vos vendeuses.",5],
+["Négociation","Le renouvellement menacé","Un client fidèle annonce qu'un concurrent lui propose un contrat moins cher.","Valoriser la relation et le service, sans entrer dans une guerre des prix.","Vous voulez surtout être mieux suivi : votre ancien interlocuteur ne vous rappelait jamais.",5],
+["Événement commercial","L'invitation aux portes ouvertes","Le vendeur appelle un client pour l'inviter aux portes ouvertes du magasin.","Obtenir une inscription ferme en partant de l'intérêt du client.","Vous êtes débordé. Vous venez si on vous donne une raison concrète (démonstration, offre, rencontre).",3],
+["Événement commercial","Le visiteur du salon","Sur un salon, un visiteur s'arrête quelques secondes devant le stand.","Accrocher en une phrase, qualifier le visiteur et récupérer ses coordonnées.","Vous êtes pressé et vous partez si la première phrase ne vous concerne pas.",3],
+["Événement commercial","La relance après le salon","Le vendeur rappelle un visiteur qui a laissé sa carte sur le stand.","Se faire reconnaître, rappeler l'échange et obtenir un rendez-vous.","Vous ne vous souvenez plus du stand. Vous acceptez un rendez-vous si on vous rappelle un détail précis de votre échange.",4]
+];
+const GRILLES={
+"Titre pro Conseiller de vente":{h:"Alignée sur les compétences du bloc « Améliorer l'expérience client ».",c:[
+["Accueil et image de l'enseigne",["A salué le client","A établi le contact visuel","A utilisé une phrase d'ouverture adaptée"]],
+["Découverte des besoins",["A posé des questions ouvertes","A laissé le client parler sans le couper","A reformulé le besoin"]],
+["Conseil et argumentation",["A relié ses arguments au besoin exprimé","A parlé d'avantages pour le client","A expliqué sans jargon"]],
+["Traitement des objections",["A laissé le client exprimer son objection","A posé une question pour la comprendre","A vérifié que sa réponse convenait"]],
+["Conclusion et vente additionnelle",["A proposé clairement de conclure","A proposé un complément utile","A récapitulé l'achat"]],
+["Gestion de la réclamation",["A écouté sans se justifier","S'est excusé pour la gêne","A proposé une solution"]],
+["Fidélisation et suivi",["A proposé un suivi ou un service","A pris congé de façon chaleureuse"]],
+["Recours au responsable",["A sollicité son responsable quand la demande le dépassait"]]
+]},
+"BTS NDRC":{h:"Alignée sur le bloc « Relation client et négociation-vente ».",c:[
+["Préparation et prise de contact",["S'est présenté clairement","A annoncé l'objet de l'entretien"]],
+["Découverte et diagnostic",["A posé des questions sur l'activité du client","A écouté activement","A reformulé le besoin"]],
+["Argumentation et proposition",["A fait une proposition adaptée au besoin","A apporté des preuves (chiffres, références, démonstration)"]],
+["Traitement des objections",["A accueilli l'objection sans contredire","L'a traitée puis a vérifié"]],
+["Négociation",["N'a fait aucune concession sans contrepartie","Est resté dans sa marge de manœuvre"]],
+["Conclusion et engagement",["A demandé clairement un engagement","A récapitulé l'accord"]],
+["Suivi de la relation",["A fixé une prochaine étape","A prévu une relance ou un suivi"]]
+]}
+};
+const FORMS=Object.keys(GRILLES);
+let gForm=FORMS[0],CRIT=GRILLES[gForm].c;
+const LV=["À travailler","En progrès","Acquis","Très bien"];
+const PISTES={
+"Le client qui « regarde »":"Respecter le « je regarde » : « Très bien, je vous laisse découvrir, je suis juste là. » Revenir un peu plus tard avec une info utile en lien avec ce qu'il touche (« Ce modèle existe aussi en bleu ») et enchaîner sur une question ouverte.",
+"L'appel pour les horaires":"Donner les horaires clairement, puis : « Vous pensez venir pour quelque chose en particulier ? » Si c'est l'aspirateur : vérifier le stock, proposer de le mettre de côté ou de préparer une démonstration.",
+"Le cadeau sans idée":"Questionner sur la personne avant le produit : « Que fait votre père de son temps libre ? », « Quel budget avez-vous prévu ? ». Une fois le jardin et la retraite découverts, proposer deux idées ciblées autour de 50 €, pas plus.",
+"Le repas de fête":"Partir du menu et du budget : « Que servez-vous ? Combien êtes-vous ? » Proposer deux bouteilles dans le budget en expliquant simplement l'accord, sans jargon, et rassurer : « C'est un choix sûr, vos invités vont apprécier. »",
+"« C'est trop cher »":"Ne pas baisser le prix : faire préciser (« Trop cher par rapport à quoi ? »), puis comparer ce qui est comparable : entretien, garantie, essai, conseil, service après-vente. Ramener le prix à l'usage (sur plusieurs années, par trajet…).",
+"« Je vais réfléchir »":"« Bien sûr. Qu'est-ce qui vous fait encore hésiter ? » Écouter, laisser un silence. Si c'est la couleur, montrer l'alternative ou associer un accessoire qui l'égaye. Proposer de mettre l'article de côté.",
+"Le smartphone tout neuf":"Partir de l'usage : « Vous le gardez où, d'habitude ? Il vous est déjà arrivé de faire tomber votre téléphone ? » Présenter la protection comme une réponse à ce risque, une seule fois, et accepter le refus.",
+"La rupture de stock":"Annoncer la rupture avec une solution dans la même phrase : modèle équivalent disponible tout de suite, ou commande avec délai précis. Vérifier que la solution tient pour samedi avant de la proposer.",
+"Les deux canapés":"Récapituler ce que le couple a dit (usage, place, entretien) et faire choisir sur ces critères : « Vous m'avez dit que vous aviez un chat : ce tissu-ci résiste mieux. » Puis proposer clairement : « On part sur le gris ? »",
+"La cafetière en panne":"Laisser la cliente vider son agacement sans l'interrompre, reformuler, s'excuser pour la gêne. Proposer la solution prévue par le magasin (échange immédiat ou réparation sous garantie), sans la soupçonner. Terminer en vérifiant qu'elle est satisfaite.",
+"La remise exceptionnelle":"Remercier pour la fidélité, dire clairement ce qu'on peut faire soi-même, et pour le reste : « Je vais voir avec ma responsable ce qu'il est possible de faire pour vous. » Ne rien promettre avant sa réponse.",
+"La carte de fidélité":"Présenter un avantage concret pour elle (« Avec vos passages réguliers, vous auriez déjà eu un bon de… »), demander seulement le minimum d'informations et respecter un refus.",
+"Le suivi après achat":"Prendre des nouvelles avec une question ouverte, écouter. Au mal de dos : ne pas minimiser, rappeler la période d'adaptation habituelle et proposer une solution concrète (conseils, échange de fermeté si l'enseigne le permet).",
+"Le retrait de commande":"Vérifier la commande avec le client, accueillir sa surprise sur la taille, montrer le produit en situation. Proposer un échange si besoin, et un complément utile seulement une fois le client rassuré.",
+"Le comparateur en rayon":"Ne pas dénigrer le concurrent. Montrer ce que le client gagne ici : conseil, essai, disponibilité immédiate, service après-vente sur place, retour facile. Laisser le client décider de la valeur de ces 30 €.",
+"Le retour d'un achat en ligne":"Connaître la procédure et l'appliquer simplement, avec le sourire. Demander la raison du retour pour conseiller un produit mieux adapté.",
+"Le barrage de l'accueil":"Faire de l'accueil un allié : se présenter clairement, demander son aide (« Qui s'occupe des achats de fournitures chez vous ? »), être bref, proposer un créneau précis. Remercier, même en cas de refus.",
+"La première visite":"Respecter les dix minutes : poser deux ou trois questions sur l'activité du garage, écouter, ne pas dérouler toute l'offre. Conclure sur un second rendez-vous avec une raison précise d'y revenir.",
+"La demande de remise":"Ne jamais céder sans contrepartie : « Une remise est envisageable si vous vous engagez sur un an. » Faire monter la contrepartie avant la remise, et récapituler l'accord.",
+"La caisse à changer":"Diagnostiquer avant de proposer : « Qu'est-ce qui vous pose problème aujourd'hui ? Quand ? » Répondre ensuite au vrai problème (les pannes du samedi) et rassurer sur la formation des vendeuses.",
+"Le renouvellement menacé":"Remercier pour la franchise, questionner sur l'offre concurrente et sur les attentes. Répondre au vrai besoin (un suivi régulier) avec un engagement concret : un interlocuteur dédié, des points réguliers.",
+"L'invitation aux portes ouvertes":"Partir de l'intérêt du client : « On présentera le nouveau modèle dont vous m'aviez parlé. » Proposer un créneau précis, l'inscrire tout de suite et annoncer un rappel la veille.",
+"Le visiteur du salon":"Une phrase d'accroche qui parle de lui, pas de vous : « Vous travaillez dans quel secteur ? » Qualifier en deux questions, puis proposer un échange de coordonnées contre quelque chose d'utile (documentation, démonstration).",
+"La relance après le salon":"Se faire reconnaître avec un détail précis de l'échange (« Vous m'aviez parlé de votre projet d'agrandissement »), puis proposer un rendez-vous court et utile."
+};
+const PROFIL_TIPS={
+"Pressé, ne veut pas perdre de temps":"Aller à l'essentiel : deux questions clés, une proposition claire, et une conclusion rapide. Lui faire gagner du temps est déjà un argument.",
+"Méfiant, a déjà été déçu":"Écouter sa mauvaise expérience sans la minimiser. Rassurer avec des preuves : garantie, avis clients, essai, service après-vente.",
+"Indécis, hésite entre deux options":"Récapituler ses critères et l'aider à trancher sur ce qui compte pour lui. Limiter le choix à deux options, pas plus.",
+"Bavard, s'éloigne du sujet":"Écouter un peu (il donne souvent des informations utiles), puis recentrer avec une question : « Et pour votre canapé, justement… »",
+"Expert, connaît très bien le produit":"Le reconnaître, ne pas réciter la fiche produit. Questionner sur ses attentes précises et apporter ce qu'il ne sait pas encore : service, disponibilité, conseil d'usage.",
+"Économe, focalisé sur le prix":"Parler de valeur et de durée plutôt que de prix. Si l'enseigne le prévoit, montrer une option moins chère mais adaptée.",
+"Accompagné d'une personne qui n'est pas d'accord":"S'adresser aux deux, faire exprimer les critères de chacun et trouver la solution qui répond aux deux.",
+"Réservé, parle peu":"Poser des questions simples et ouvertes, laisser des silences, ne pas le submerger d'arguments. Vérifier souvent son accord.",
+"Cherche un cadeau pour quelqu'un d'autre":"Questionner sur la personne qui recevra le cadeau (goûts, habitudes), sur le budget, et parler des possibilités d'échange."
+};
+const INTER_TIPS={
+"Gérant d'une TPE, pressé et polyvalent":"Concret et rapide : ce que la solution lui fait gagner (temps, argent), une mise en place simple, un seul interlocuteur.",
+"Acheteur professionnel qui négocie tout":"Préparer ses concessions et leurs contreparties, ne pas céder dès la première demande, toujours récapituler les engagements.",
+"Nouveau prospect qui ne vous connaît pas":"Créer la confiance d'abord : se présenter, s'intéresser à son activité, apporter une référence proche de lui.",
+"Client fidèle tenté par un concurrent":"Valoriser l'historique, comprendre ce qui manque, répondre au vrai besoin plutôt qu'au seul prix.",
+"Décideur qui doit convaincre son associé":"L'aider à convaincre : arguments simples à répéter, documents clairs, proposer un rendez-vous à trois.",
+"Responsable technique qui veut des preuves":"Chiffres, fiches techniques, démonstration, références clients. Ne pas s'avancer sur ce qu'on ne sait pas : vérifier et revenir vers lui.",
+"Couple de particuliers avec un projet important":"S'adresser aux deux, prendre le temps de la découverte, rassurer sur le budget, les délais et le suivi du projet."
+};
+const OBJ_REP={
+"C'est trop cher.":"« Trop cher par rapport à quoi ? » Puis rappeler ce que comprend le prix (garantie, durée de vie, service) et le ramener à l'usage.",
+"Je vais réfléchir.":"« Bien sûr. Qu'est-ce qui vous fait hésiter ? » Écouter le vrai frein et y répondre, ou proposer de mettre l'article de côté.",
+"J'ai vu moins cher sur internet.":"« C'est possible. Ici, vous avez le conseil, l'essai, et le service après-vente sur place. » Ne pas dénigrer le concurrent.",
+"Je dois en parler à mon conjoint.":"« Bien sûr, c'est une décision à deux. Qu'est-ce qui pourrait le faire hésiter ? » Proposer une photo, la fiche produit, ou de revenir ensemble.",
+"Je n'en ai pas besoin pour l'instant.":"« Je comprends. Quand pensez-vous en avoir besoin ? » Laisser une information utile et proposer de le recontacter.",
+"Votre concurrent me propose mieux.":"« Qu'est-ce qui vous plaît dans son offre ? » Comparer ce qui est comparable, puis mettre en avant ses propres atouts.",
+"J'ai déjà eu un problème avec votre enseigne.":"Écouter, s'excuser pour cette mauvaise expérience, expliquer ce qui sera fait différemment cette fois.",
+"Je préfère commander en ligne.":"« Pas de souci, vous pouvez commander sur notre site. Si vous voulez, je vous montre le produit maintenant pour être sûr du choix. »",
+"Je ne suis pas sûr que ce soit fait pour moi.":"« Qu'est-ce qui vous fait douter ? » Reprendre son besoin et montrer en quoi le produit y répond, ou proposer une autre option.",
+"Le délai est trop long.":"Expliquer le délai, proposer une alternative disponible tout de suite, ou un suivi de commande pour rassurer.",
+"Je n'ai pas le temps, là.":"« Je comprends. Quel serait le meilleur moment pour en reparler ? » Fixer un rendez-vous précis.",
+"Et si ça ne me va pas ?":"Rassurer avec les conditions d'échange ou de retour du magasin, et proposer d'essayer sur place.",
+"Vous me faites un geste ?":"Ne rien céder sans contrepartie. Mettre en avant ce qui est déjà inclus, et si un geste est possible, l'échanger contre un engagement."
+};
+const RECL_TIPS={
+"Le client a découvert à la maison qu'un produit acheté hier était périmé.":"S'excuser sincèrement, rembourser ou échanger sans discuter, remercier le client de l'avoir signalé et faire retirer le reste du lot.",
+"La commande drive était incomplète : il manquait deux articles.":"Reconnaître l'erreur, rembourser les articles manquants, proposer un geste si l'enseigne le prévoit, ou en parler à son responsable.",
+"Le plateau commandé pour une fête n'était pas prêt à l'heure convenue.":"Laisser le client s'exprimer, ne pas se justifier, appeler le responsable comme il le demande, et proposer une compensation validée par lui.",
+"Le vin conseillé la semaine dernière était bouchonné.":"Expliquer simplement ce qu'est un vin bouchonné (ce n'est pas le conseil qui est en cause), échanger la bouteille et proposer de goûter si c'est possible.",
+"Les chaussures se sont décollées après un mois.":"Écouter, examiner les chaussures, expliquer la garantie légale de conformité et proposer l'échange ou la réparation.",
+"Le vêtement commandé sur le site est trop petit, le client veut l'échanger en magasin.":"Rassurer sur l'emballage si la procédure le permet, échanger la taille et vérifier l'essayage sur place.",
+"La montre connectée ne se synchronise pas avec le téléphone.":"Le mettre à l'aise (« C'est un réglage fréquent »), faire la synchronisation avec lui pas à pas, et vérifier qu'il sait la refaire.",
+"Le client veut rendre un article sans ticket, hors délai.":"Rester calme, expliquer la règle sans la réciter, et solliciter le responsable pour voir ce qui peut être fait.",
+"Le canapé a été livré avec un accroc sur l'accoudoir.":"S'excuser, constater le défaut (photo), proposer la réparation rapide plutôt qu'un long délai, et fixer une date.",
+"La batterie de l'aspirateur ne tient plus que cinq minutes après deux mois.":"Reconnaître le défaut, appliquer la garantie : échange immédiat si le stock le permet.",
+"La couleur du meuble reçu ne ressemble pas à la photo du site.":"Prendre la déception au sérieux, comparer avec le client, proposer un échange ou un retour selon les conditions de vente en ligne.",
+"Il manque une pièce dans le meuble en kit.":"S'excuser, commander la pièce en envoi rapide, donner un délai précis et proposer un geste si l'enseigne le prévoit."
+};
+const EV_TIPS={
+"Inviter un client fidèle par téléphone":"Le remercier de sa fidélité, présenter ce que l'événement lui apporte à lui, proposer un créneau précis et confirmer par écrit.",
+"Convaincre un prospect hésitant de venir":"Découvrir ce qui l'intéresse, lever le frein (temps, distance), rendre la venue simple et utile.",
+"Accueillir un visiteur sur place et découvrir son besoin":"Accueil souriant, question ouverte sur son activité, écoute, puis proposition d'une démonstration ou d'un rendez-vous.",
+"Relancer un visiteur après l'événement pour obtenir un rendez-vous":"Rappeler un détail précis de l'échange et proposer un rendez-vous court avec un objectif clair."
+};
+/* contenu supplémentaire (année complète) */
+SITS.push(...[["Accueil", "Le rush du samedi", "Trois clients attendent en même temps, et le vendeur est seul dans le rayon.", "Faire patienter chacun sans en ignorer aucun : un regard, un mot, un ordre de passage clair.", "Vous êtes le deuxième client. Vous partez si personne ne vous a remarqué au bout d'une minute.", 4], ["Accueil", "Le client au téléphone", "Un client parle au téléphone tout en regardant les produits.", "Montrer qu'on est disponible sans l'interrompre.", "Vous raccrochez vite si le vendeur reste discret et souriant. Vous vous agacez s'il insiste pendant votre appel.", 3], ["Accueil", "Le touriste", "Un touriste qui parle peu français cherche un cadeau typique de la région.", "Se faire comprendre avec des mots simples et des gestes, et découvrir son besoin.", "Vous parlez anglais et quelques mots de français. Le cadeau est pour votre mère, budget 30 €.", 4], ["Conseil et vente", "Le premier vélo", "Des parents cherchent un vélo pour leur enfant de 5 ans.", "Questionner sur l'enfant (taille, niveau, usage) avant de proposer, et parler sécurité.", "L'enfant ne sait pas encore rouler sans roulettes. Budget : 150 €.", 5], ["Conseil et vente", "La cliente experte", "Une cliente connaît mieux que le vendeur l'appareil photo qu'elle vient voir.", "Reconnaître son expertise, questionner sur son projet, apporter ce qu'elle ne sait pas encore.", "Vous testez le vendeur. Vous achetez s'il ne fait pas semblant de savoir.", 5], ["Conseil et vente", "Le matelas", "Un client cherche un nouveau matelas parce qu'il dort mal.", "Découvrir ses habitudes de sommeil avant de conseiller.", "Vous dormez sur le côté, votre conjointe sur le dos, et vous avez chaud la nuit.", 5], ["Objections", "« Moins cher sur internet »", "Une cliente montre sur son téléphone le même aspirateur, 40 € moins cher en ligne.", "Valoriser le service du magasin sans dénigrer le site concurrent.", "Vous avez besoin de l'aspirateur aujourd'hui, pour une réception ce soir.", 4], ["Objections", "« J'en parle à ma compagne »", "Un client a choisi une machine à café mais veut d'abord l'avis de sa compagne.", "Respecter la décision à deux tout en la facilitant.", "Vous avez peur qu'elle trouve le prix trop élevé.", 4], ["Objections", "« La qualité, ça ne se voit pas »", "Un client doute qu'une paire de chaussures à 120 € vaille mieux qu'une paire à 40 €.", "Rendre la différence concrète : matériaux, essai, durée de vie.", "Vous marchez beaucoup pour votre travail.", 4], ["Vente additionnelle", "Le kit complet", "Une cliente achète une perceuse pour monter des étagères.", "Penser au projet complet (forets, chevilles, niveau) sans forcer.", "Vous n'avez jamais bricolé et vous n'avez aucun outil chez vous.", 3], ["Vente additionnelle", "Le grand amateur de café", "Un client choisit la machine à café la moins chère du rayon.", "Présenter le modèle supérieur seulement s'il répond mieux à son besoin.", "Vous buvez cinq cafés par jour et vous adorez le lait mousseux.", 4], ["Conclusion", "Le client qui revient", "Un client revient pour la troisième fois voir le même téléviseur.", "Identifier ce qui le retient, puis proposer de conclure.", "Vous attendez qu'on vous propose la livraison et l'installation.", 4], ["Réclamation", "Le client qui crie en caisse", "Un client élève la voix en caisse, et d'autres clients regardent.", "Garder son calme, isoler la discussion, écouter.", "Vous vous calmez si on vous prend à part et qu'on vous écoute vraiment.", 4], ["Réclamation", "L'erreur de prix", "L'étiquette en rayon indiquait 49 €, mais la caisse affiche 59 €.", "Vérifier, reconnaître l'erreur et appliquer la règle du magasin.", "Vous êtes sûr de vous : vous avez pris une photo de l'étiquette.", 3], ["Fidélisation", "Le client habitué", "Un client vient chaque semaine acheter à peu près les mêmes produits.", "Personnaliser la relation : le reconnaître, lui signaler une nouveauté qui lui correspond.", "Vous aimez qu'on se souvienne de vous, mais vous détestez qu'on insiste.", 3], ["Omnicanal", "La réservation introuvable", "Une cliente a réservé un article sur le site, mais il n'est pas en magasin à son arrivée.", "S'excuser et trouver une solution : autre magasin, livraison, article équivalent.", "Vous avez fait 30 minutes de route pour venir.", 4], ["Prospection", "La documentation téléchargée", "Le commercial appelle un prospect qui a téléchargé une documentation sur le site de l'entreprise.", "Qualifier son besoin et obtenir un rendez-vous.", "Vous êtes curieux, mais vous n'aurez pas de budget avant six mois.", 5], ["Prospection", "Les artisans à appeler", "Le commercial appelle une liste d'artisans pour présenter un nouveau service.", "Accrocher en trente secondes.", "Vous êtes sur un chantier et vous avez deux minutes.", 3], ["Prospection", "La recommandation", "Un client satisfait a donné le nom d'un confrère. Le commercial l'appelle.", "S'appuyer sur la recommandation pour créer la confiance.", "Vous estimez beaucoup le confrère qui vous a recommandé.", 4], ["Négociation", "Les trois devis", "Un acheteur a reçu trois devis, et le vôtre est le plus cher.", "Défendre la valeur et négocier sans brader.", "Le devis le moins cher vous inquiète sur les délais de livraison.", 5], ["Négociation", "Le délai de paiement", "Le gérant d'une TPE veut payer à 90 jours.", "Trouver un compromis acceptable pour les deux parties.", "Vous avez un souci de trésorerie passager. 60 jours vous conviendraient si on vous l'explique bien.", 5], ["Négociation", "Le bluff", "Un client veut signer tout de suite, à condition d'avoir 15 % de remise.", "Ne pas céder sous la pression du temps.", "Vous bluffez : vous signerez même à 5 %.", 4], ["Négociation", "La version supérieure", "Un client fidèle utilise la version de base d'un logiciel de gestion.", "Proposer la version supérieure en partant de ses difficultés.", "Votre équipe a doublé et vous perdez beaucoup de temps sur les plannings.", 5], ["Événement commercial", "Le webinaire", "Le commercial invite des clients à un webinaire de démonstration.", "Obtenir des inscriptions.", "Vous n'êtes pas à l'aise avec les outils de visioconférence.", 3], ["Événement commercial", "L'annulation", "Un client inscrit à la soirée de lancement annonce qu'il ne viendra pas.", "Garder le lien et proposer une autre solution.", "Vous êtes débordé, mais le nouveau produit vous intéresse vraiment.", 3], ["Événement commercial", "Le stand calme", "Sur un salon, le stand est calme en fin de journée.", "Aller vers les visiteurs sans être insistant.", "Vous êtes fatigué et vous cherchez surtout un endroit où vous asseoir.", 3], ["Suivi client", "Le client silencieux", "Un client professionnel n'a rien commandé depuis six mois.", "Comprendre ce qui s'est passé et relancer la relation.", "Vous êtes passé chez un concurrent, et vous n'en êtes pas très satisfait.", 5], ["Suivi client", "Le compte rendu", "Après un rendez-vous, le commercial rappelle le client pour confirmer ce qui a été convenu.", "Récapituler, vérifier l'accord et fixer la suite.", "Vous aviez compris un délai de livraison différent.", 3]]);
+Object.assign(PISTES,{"Le rush du samedi": "Saluer chaque client du regard ou d'un mot dès son arrivée, annoncer l'ordre (« Je suis à vous juste après Madame ») et proposer une façon d'attendre : un catalogue, un essai, un collègue.", "Le client au téléphone": "Un sourire, un petit signe, rester à proximité sans s'imposer, puis revenir vers lui quand l'appel se termine.", "Le touriste": "Parler lentement, avec des mots simples, montrer les produits, utiliser quelques mots d'anglais si possible et écrire le prix sur un papier.", "Le premier vélo": "Questions sur l'âge, la taille, le niveau et l'usage, puis proposer la bonne taille, parler sécurité (casque, freins) et proposer un essai.", "La cliente experte": "« Vous connaissez bien le sujet ! » Questionner sur son projet, ne rien inventer (vérifier et revenir vers elle) et mettre en avant ce que le magasin apporte : essai, conseil, service après-vente.", "Le matelas": "Questions sur la position, le partenaire, la chaleur, l'ancien matelas. Proposer un essai en magasin. Ne faire aucune promesse médicale.", "« Moins cher sur internet »": "Reconnaître l'écart, puis questionner sur ce qui compte pour elle : disponibilité immédiate, conseil, service après-vente, retour facile. Son besoin d'aujourd'hui devient l'argument.", "« J'en parle à ma compagne »": "« Bien sûr. Qu'est-ce qui pourrait la faire hésiter ? » Donner la fiche produit ou une photo, proposer de mettre la machine de côté ou de revenir ensemble.", "« La qualité, ça ne se voit pas »": "Faire toucher, essayer, comparer, puis ramener le prix à la durée d'usage et au besoin exprimé (il marche beaucoup).", "Le kit complet": "Questionner sur le projet (type de mur, nombre d'étagères) et proposer seulement ce dont elle aura vraiment besoin, en expliquant à quoi ça sert.", "Le grand amateur de café": "Découvrir l'usage avant tout, montrer en quoi le modèle supérieur y répond (fréquence, mousseur à lait), puis respecter son choix final.", "Le client qui revient": "« C'est la troisième fois que vous venez le voir : qu'est-ce qui vous retient ? » Lever le frein (livraison, installation), puis proposer clairement.", "Le client qui crie en caisse": "Rester calme, proposer de s'écarter (« Venez, on va regarder ça tranquillement »), écouter, reformuler, proposer une solution, appeler le responsable si besoin.", "L'erreur de prix": "Remercier, vérifier en rayon, appliquer la règle de l'enseigne (en général, le prix affiché), s'excuser et faire corriger l'étiquette.", "Le client habitué": "Le reconnaître, utiliser son nom s'il l'a donné, lui signaler une nouveauté qui correspond à ses goûts, sans insister.", "La réservation introuvable": "S'excuser sincèrement, vérifier le stock ailleurs, proposer une solution concrète (livraison à domicile, retrait dans un autre magasin, article équivalent) et un geste si l'enseigne le prévoit.", "La documentation téléchargée": "Remercier pour son intérêt, questionner (projet, délai, qui décide), proposer un rendez-vous adapté à son calendrier, même lointain.", "Les artisans à appeler": "Se présenter en une phrase, demander si c'est un bon moment, accrocher par un bénéfice concret, proposer de rappeler à l'heure qu'il choisit.", "La recommandation": "Citer tout de suite la personne qui recommande, expliquer ce qui a été fait pour elle, proposer un rendez-vous court.", "Les trois devis": "Faire comparer ce qui est comparable (délais, qualité, service), questionner sur ses critères, et échanger toute concession contre une contrepartie.", "Le délai de paiement": "Comprendre la raison, rappeler les conditions, proposer un compromis (60 jours, paiement en deux fois) contre un engagement.", "Le bluff": "Garder son calme, rappeler la valeur de l'offre, ne pas céder sous la pression, proposer une contrepartie mesurée.", "La version supérieure": "Questionner sur l'évolution de son activité, faire émerger le problème (le temps perdu), présenter la version supérieure comme une réponse et chiffrer le gain.", "Le webinaire": "Rassurer sur la technique (un simple lien, de l'aide si besoin), présenter le bénéfice, inscrire tout de suite et prévoir un rappel.", "L'annulation": "Comprendre, proposer une autre solution (rendez-vous individuel, démonstration, documentation) et garder le contact.", "Le stand calme": "Accueillir avec une attention (une chaise, un café), puis engager la conversation simplement. Aider d'abord, vendre ensuite.", "Le client silencieux": "Appeler pour prendre des nouvelles, questionner sans reproche, écouter, puis proposer une solution adaptée.", "Le compte rendu": "Récapituler point par point, vérifier chaque élément, corriger tout de suite le malentendu, puis confirmer la suite par écrit."});
+{const R={"Alimentation": [["Le gâteau d'anniversaire commandé porte le mauvais prénom.", "Vous êtes déçu, mais la fête est dans deux heures : une correction rapide vous suffirait."], ["Le client a été débité deux fois pour ses courses.", "Vous êtes inquiet pour votre compte et vous voulez une preuve."]], "Équipement de la personne": [["Le pull a rétréci au premier lavage.", "Vous l'avez lavé à 40 °C alors que l'étiquette indique 30 °C, mais vous ne le savez pas."], ["La retouche du pantalon n'est pas prête à la date promise.", "Vous en avez besoin demain pour un entretien d'embauche."]], "Équipement de la maison": [["Le livreur n'est pas venu au rendez-vous fixé.", "Vous avez pris une demi-journée de congé pour rien."], ["Le robot cuiseur fait un bruit anormal.", "Vous l'utilisez tous les jours et vous ne voulez pas en être privé."]]};for(const u in R)RECL[u].push(...R[u]);}
+Object.assign(RECL_TIPS,{"Le gâteau d'anniversaire commandé porte le mauvais prénom.": "S'excuser, proposer de corriger tout de suite la décoration, et un geste si l'enseigne le prévoit.", "Le client a été débité deux fois pour ses courses.": "Vérifier la transaction avec lui, expliquer la procédure et le délai de remboursement, lui remettre un justificatif. Appeler le responsable si besoin.", "Le pull a rétréci au premier lavage.": "Écouter, regarder l'étiquette avec la cliente, expliquer sans l'accuser, et voir avec le responsable ce qui est possible.", "La retouche du pantalon n'est pas prête à la date promise.": "S'excuser, vérifier la date réelle, proposer une solution d'urgence (retouche prioritaire) validée par le responsable.", "Le livreur n'est pas venu au rendez-vous fixé.": "Reconnaître la gêne, s'excuser, fixer un nouveau rendez-vous ferme, proposer un geste si l'enseigne le prévoit.", "Le robot cuiseur fait un bruit anormal.": "Écouter, faire constater le bruit si possible, appliquer la garantie, et voir si un échange rapide ou un prêt est possible."});
+{const P={"Alimentation": ["Un panier garni de produits locaux", "Une huile d'olive haut de gamme"], "Équipement de la personne": ["Un parfum", "Une valise cabine"], "Équipement de la maison": ["Une poêle de qualité", "Un purificateur d'air"]};for(const u in P)PROD[u].push(...P[u]);}
+J.obj.l.push(...["Je n'ai pas de budget pour ça.", "On m'a dit du mal de ce produit.", "C'est trop compliqué pour moi.", "Je reviendrai.", "Je n'aime pas la couleur.", "Mon ancien vendeur me faisait toujours une remise.", "Je dois en parler à mon associé."]);
+Object.assign(OBJ_REP,{"Je n'ai pas de budget pour ça.": "« Je comprends. Qu'aviez-vous prévu ? » Chercher ensemble une solution dans son budget, ou un paiement en plusieurs fois si l'enseigne le propose.", "On m'a dit du mal de ce produit.": "« Qu'est-ce qu'on vous a dit ? » Écouter, puis répondre avec des faits : avis clients, garantie, essai.", "C'est trop compliqué pour moi.": "Rassurer et simplifier : montrer la prise en main, proposer une démonstration ou un accompagnement.", "Je reviendrai.": "« Avec plaisir. Qu'est-ce qui vous aiderait à décider aujourd'hui ? » Sinon, proposer de mettre l'article de côté.", "Je n'aime pas la couleur.": "Proposer les autres coloris, ou une commande dans la couleur souhaitée, et vérifier que le reste lui convient.", "Mon ancien vendeur me faisait toujours une remise.": "Valoriser la relation, voir ce qui est possible, et n'accorder un geste qu'en échange d'un engagement.", "Je dois en parler à mon associé.": "Proposer un rendez-vous à trois, donner un document récapitulatif clair, fixer une date de décision."});
+SITS.push(...[["Conclusion", "« Vous me conseillez lequel ? »", "Un client hésite entre deux montres et demande au vendeur de choisir pour lui.", "S'appuyer sur ce que le client a dit pour recommander clairement, puis conclure.", "Vous voulez qu'on vous dise laquelle prendre, avec une vraie raison.", 3], ["Conclusion", "Les signaux d'achat", "Une cliente demande si le canapé peut être livré avant Noël et s'il existe en vert.", "Repérer les signaux d'achat et proposer de conclure au bon moment.", "Vous êtes décidée, mais vous attendez qu'on vous le propose.", 3], ["Conclusion", "Le récapitulatif", "Après un quart d'heure de conseil, un client a choisi un ordinateur, une housse et une extension de garantie.", "Récapituler l'achat, vérifier, puis prendre congé chaleureusement.", "Vous ne vous souvenez plus pourquoi vous avez pris l'extension de garantie.", 3], ["Conclusion", "La question alternative", "Un client hésite encore à se lancer dans l'achat d'un vélo électrique.", "L'aider à décider avec une question alternative plutôt qu'un oui ou non.", "Vous êtes prêt, mais vous avez du mal à dire oui.", 3], ["Suivi client", "La satisfaction après livraison", "Le commercial appelle un client professionnel une semaine après la livraison d'une machine.", "Vérifier la satisfaction et repérer un éventuel problème.", "Tout va bien, mais votre équipe ne sait pas se servir d'une fonction.", 4], ["Suivi client", "Après le litige", "Un client a eu un litige le mois dernier, réglé depuis. Le commercial le rappelle.", "Renouer la confiance.", "Vous êtes encore un peu froid.", 4], ["Suivi client", "Un an de contrat", "Le contrat d'un client professionnel a un an.", "Faire le bilan et préparer le renouvellement.", "Vous êtes satisfait, mais vos besoins ont changé.", 5], ["Suivi client", "L'avis client", "Le vendeur propose à un client satisfait de laisser un avis sur l'enseigne.", "Le demander naturellement, sans forcer.", "Vous voulez bien, si c'est simple.", 3]]);
+Object.assign(PISTES,{"« Vous me conseillez lequel ? »": "Récapituler ses critères, recommander un modèle en expliquant pourquoi (« Vous m'avez dit que… »), puis proposer de passer en caisse.", "Les signaux d'achat": "Répondre précisément, puis enchaîner : « On peut le commander dès aujourd'hui pour une livraison avant Noël. Je vous le prépare ? »", "Le récapitulatif": "Récapituler chaque élément et son intérêt pour lui, vérifier, remercier, donner les informations utiles (garantie, contact), puis prendre congé.", "La question alternative": "Proposer un choix entre deux options : « Vous le prenez aujourd'hui, ou je vous le fais livrer samedi ? »", "La satisfaction après livraison": "Prendre des nouvelles, poser des questions ouvertes sur l'utilisation, proposer une aide à la prise en main ou une formation.", "Après le litige": "Reconnaître ce qui s'est passé, montrer ce qui a été amélioré, écouter, proposer un contact régulier.", "Un an de contrat": "Faire le bilan avec lui, questionner sur l'évolution de son activité, adapter l'offre avant de parler de renouvellement.", "L'avis client": "Remercier, expliquer pourquoi son avis compte, rendre la démarche simple (un lien, un QR code) et ne pas insister."});
+{const R={"Alimentation": [["Le client a trouvé un cheveu dans sa salade du rayon traiteur.", "Vous êtes dégoûté et vous voulez être pris au sérieux."], ["La promotion affichée n'a pas été appliquée en caisse.", "Vous êtes sûr de vous et un peu pressé."], ["Le fromage conseillé était bien trop fort pour les invités.", "Vous n'êtes pas fâché, plutôt déçu. Vous aimeriez un meilleur conseil la prochaine fois."]], "Équipement de la personne": [["La fermeture éclair du manteau a cassé au bout de deux semaines.", "Vous avez besoin du manteau : il fait froid."], ["La cliente a été mal reçue par un vendeur la veille.", "Vous ne voulez pas d'argent, juste des excuses et du respect."], ["La taille indiquée sur le site ne correspond pas à celle du magasin.", "Vous avez déjà commandé deux fois la mauvaise taille."]], "Équipement de la maison": [["La machine à café fuit depuis l'achat.", "Vous l'avez achetée il y a dix jours et vous l'utilisez tous les matins."], ["Le montage du meuble prévu n'a pas été fait le jour convenu.", "Vous avez des cartons partout chez vous."], ["La cliente a reçu deux factures pour la même commande.", "Vous craignez d'être prélevée deux fois."]]};for(const u in R)RECL[u].push(...R[u]);}
+Object.assign(RECL_TIPS,{"Le client a trouvé un cheveu dans sa salade du rayon traiteur.": "S'excuser, reprendre le produit, rembourser, transmettre l'information au responsable et remercier le client de l'avoir signalé.", "La promotion affichée n'a pas été appliquée en caisse.": "Vérifier rapidement, appliquer la promotion si elle est en cours, s'excuser et faire corriger l'affichage ou la caisse.", "Le fromage conseillé était bien trop fort pour les invités.": "Écouter sans se justifier, questionner sur les goûts des invités, proposer un geste si l'enseigne le prévoit et un conseil plus adapté pour la prochaine fois.", "La fermeture éclair du manteau a cassé au bout de deux semaines.": "Constater, appliquer la garantie, proposer un échange immédiat si le stock le permet, ou une réparation rapide.", "La cliente a été mal reçue par un vendeur la veille.": "Écouter, s'excuser au nom de l'enseigne sans accabler le collègue, remercier pour ce retour et le transmettre au responsable.", "La taille indiquée sur le site ne correspond pas à celle du magasin.": "Reconnaître la gêne, faire essayer sur place, échanger, et faire remonter le problème du guide des tailles.", "La machine à café fuit depuis l'achat.": "Constater, échanger rapidement puisque l'achat est récent, et s'excuser pour la gêne.", "Le montage du meuble prévu n'a pas été fait le jour convenu.": "S'excuser, fixer une nouvelle date ferme et rapide, proposer un geste si l'enseigne le prévoit.", "La cliente a reçu deux factures pour la même commande.": "Vérifier, rassurer avec des faits, annuler la facture en double et le confirmer par écrit."});
+J.evsit.l.push(...["Préparer la liste des invités avec son responsable", "Présenter un nouveau produit pendant l'événement", "Gérer un client mécontent pendant l'événement", "Faire le bilan de l'événement avec un client fidèle"]);
+Object.assign(EV_TIPS,{"Préparer la liste des invités avec son responsable": "Choisir les clients selon l'objectif de l'événement (fidéliser, relancer, prospecter), puis prévoir qui invite qui, et comment.", "Présenter un nouveau produit pendant l'événement": "Une présentation courte, une démonstration concrète, puis laisser les clients essayer et poser leurs questions.", "Gérer un client mécontent pendant l'événement": "L'écouter à l'écart, rester calme, proposer un rendez-vous pour régler le problème, sans gâcher l'événement pour les autres.", "Faire le bilan de l'événement avec un client fidèle": "Lui demander son avis, le remercier, noter ses remarques et proposer la suite : rendez-vous, offre, prochain événement."});
+CATS.push("Suivi client");
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const other=(a,cur)=>{const l=a.filter(x=>x!==cur);return pick(l.length?l:a)};
+const tipBox=(id,label)=>'<div class="tips"><button class="btn ghost sm" data-tip="'+id+'">'+label+'</button><p id="'+id+'" hidden></p></div>';
+const setTip=(id,txt)=>{const p=document.getElementById(id);if(!p)return;p.textContent=txt||"";p.hidden=true;const b=document.querySelector('[data-tip="'+id+'"]');if(b){b.hidden=!txt;b.dataset.l=b.dataset.l||b.textContent;b.textContent=b.dataset.l}};
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-tip]");if(!b)return;const p=document.getElementById(b.dataset.tip);p.hidden=!p.hidden;b.dataset.l=b.dataset.l||b.textContent;b.textContent=p.hidden?b.dataset.l:"Masquer"});
+const pop=el=>{el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")};
+let mine={sits:[],jdr:[]};
+try{const s=JSON.parse(localStorage.getItem("atelierVente3")||"null");if(s&&Array.isArray(s.sits)&&Array.isArray(s.jdr))mine=s}catch(e){}
+const save=()=>{try{localStorage.setItem("atelierVente3",JSON.stringify(mine))}catch(e){}};
+const allSits=()=>SITS.concat(mine.sits.map(a=>[a.c,a.t,a.x,a.o,a.s,a.d]));
+const list=k=>J[k].l.concat(mine.jdr.filter(x=>x.k===k).map(x=>x.t));
+const prods=u=>PROD[u].concat(mine.jdr.filter(x=>x.k==="prod:"+u).map(x=>x.t));
+let curText="";
+const setCur=t=>{curText=t;$("#curSit").textContent=t};
+
+/* onglets */
+const VIEWS=["examen","express","grille","jeux","perso","aide"];
+const show=v=>{document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)};
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>show(t.dataset.v)));
+
+/* minuteur */
+let actx=null;
+const ctx=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return actx};
+const beep=()=>{try{const a=ctx();if(!a)return;[0,.35,.7].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.3)})}catch(e){}};
+const makeTimer=(el,presets,def)=>{
+  let total=def*60,left=total,run=null;
+  el.innerHTML='<h3>Minuteur</h3><div class="clock"></div><div class="bar"><i></i></div><div class="row"><button class="btn red" data-a="go">Démarrer</button><button class="btn ghost" data-a="reset">Réinitialiser</button></div><div class="row">'+presets.map(p=>'<button class="btn ghost sm" data-p="'+p+'">'+p+' min</button>').join("")+'</div>';
+  const clock=el.querySelector(".clock"),bar=el.querySelector(".bar i"),go=el.querySelector("[data-a=go]");
+  const paint=()=>{const m=Math.floor(left/60),s=left%60;clock.textContent=m+":"+String(s).padStart(2,"0");bar.style.width=(total?left/total*100:0)+"%";go.textContent=run?"Pause":(left<total&&left>0?"Reprendre":"Démarrer")};
+  const stop=()=>{clearInterval(run);run=null};
+  const set=min=>{stop();total=min*60;left=total;el.classList.remove("done");paint()};
+  const start=()=>{if(run)return;if(left<=0)set(total/60);ctx();run=setInterval(()=>{left--;if(left<=0){left=0;stop();el.classList.add("done");beep()}paint()},1000);paint()};
+  go.addEventListener("click",()=>{if(run){stop();paint()}else start()});
+  el.querySelector("[data-a=reset]").addEventListener("click",()=>set(total/60));
+  el.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>set(+b.dataset.p)));
+  paint();return{set,start};
+};
+const t1=makeTimer($("#tm1"),[5,10,15],15);
+const t2=makeTimer($("#tm2"),[3,4,5],4);
+
+/* objection surprise */
+let lastObj="";
+let objN=0;
+const makeObj=el=>{const tid="oTips"+(++objN);el.innerHTML='<h3>Objection surprise</h3><p class="hint" style="margin-top:0">À piocher en cours d\'entretien, pour le « client ».</p><p class="obj">« Je vais réfléchir. »</p><button class="btn red" data-draw="1">Piocher une objection</button>'+tipBox(tid,"Voir une réponse possible");const p=el.querySelector(".obj");const upd=o=>setTip(tid,OBJ_REP[o]||"Accueillir l\'objection, la questionner, y répondre, puis vérifier que le client est rassuré.");upd("Je vais réfléchir.");el.querySelector("[data-draw]").addEventListener("click",()=>{lastObj=other(list("obj"),lastObj);p.textContent="« "+lastObj+" »";pop(p);upd(lastObj)})};
+makeObj($("#ob1"));makeObj($("#ob2"));
+
+/* entraînement examen */
+let univ="Équipement de la maison",hid=true;
+let scen={produit:"Une machine à café expresso",profil:"Méfiant, a déjà été déçu",contexte:"A repéré le produit sur le site de l'enseigne",besoin:"Veut surtout être rassuré sur le service après-vente"};
+let recl=RECL[univ][1];
+const ROWS=[["produit","Produit"],["profil","Client"],["contexte","Parcours"],["besoin","Besoin caché"]];
+const examText=()=>"Entraînement examen · "+univ+"\n"+ROWS.map(([k,n])=>n+" : "+scen[k]).join("\n")+"\nRéclamation : "+recl[0];
+const renderUniv=()=>{$("#univ").innerHTML=UNIV.map(u=>'<button class="chip" aria-pressed="'+(u===univ)+'" data-u="'+esc(u)+'">'+esc(u)+'</button>').join("");$("#univ").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{univ=b.dataset.u;renderUniv();tirage()}))};
+const renderScen=()=>{
+  $("#vTitle").textContent=univ;
+  $("#scen").innerHTML=ROWS.map(([k,n])=>'<div class="line'+(k==="besoin"&&hid?" hid":"")+'"><b>'+n+'</b><span>'+esc(scen[k])+'</span><button class="btn ghost sm" data-k="'+k+'" aria-label="Changer : '+n+'">Changer</button></div>').join("");
+  $("#scen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;scen[k]=other(k==="produit"?prods(univ):list(k),scen[k]);renderScen();setCur(examText())}));
+  $("#toggleHid").textContent=hid?"Montrer le besoin caché":"Cacher le besoin caché";
+  setTip("vTips",PROFIL_TIPS[scen.profil]||"Adapter son discours au profil : écouter, questionner, puis argumenter sur ce qui compte pour ce client.");
+};
+const renderRecl=()=>{setTip("rTips",RECL_TIPS[recl[0]]||"");$("#rTxt").textContent=recl[0];$("#rSec").textContent=recl[1];$("#rSec").hidden=true;$("#rShow").textContent="Montrer au client"};
+const tirage=()=>{scen.produit=pick(prods(univ));["profil","contexte","besoin"].forEach(k=>scen[k]=pick(list(k)));hid=true;recl=pick(RECL[univ]);renderScen();renderRecl();pop($("#vente"));t1.set(15);setCur(examText())};
+$("#newScen").addEventListener("click",tirage);
+$("#toggleHid").addEventListener("click",()=>{hid=!hid;renderScen()});
+$("#go1").addEventListener("click",()=>{t1.set(15);t1.start()});
+$("#go2").addEventListener("click",()=>{t1.set(15);t1.start()});
+$("#newRecl").addEventListener("click",()=>{recl=other(RECL[univ],recl);renderRecl();pop($("#recl"));setCur(examText())});
+$("#rShow").addEventListener("click",()=>{const p=$("#rSec");p.hidden=!p.hidden;$("#rShow").textContent=p.hidden?"Montrer au client":"Cacher à nouveau"});
+renderUniv();renderScen();renderRecl();setCur(examText());
+
+/* BTS NDRC */
+const NROWS=[["secteur","Votre entreprise"],["inter","Interlocuteur"],["objectif","Objectif"],["marge","Marge de manœuvre"],["nbesoin","Besoin caché"]];
+const EROWS=[["event","Événement"],["evsit","Situation"],["inter","Interlocuteur"]];
+let nS={secteur:"Éditeur de logiciel de gestion pour les TPE",inter:"Client fidèle tenté par un concurrent",objectif:"Renouveler un contrat qui arrive à échéance",marge:"Toute concession doit avoir une contrepartie (volume, durée, paiement)",nbesoin:"Veut surtout un interlocuteur disponible"},nHid=true;
+let eS={event:"Webinaire de démonstration",evsit:"Convaincre un prospect hésitant de venir",inter:"Gérant d'une TPE, pressé et polyvalent"};
+const ndrcText=()=>"BTS NDRC · Négociation-vente\n"+NROWS.map(([k,n])=>n+" : "+nS[k]).join("\n")+"\n\nÉvénement commercial\n"+EROWS.map(([k,n])=>n+" : "+eS[k]).join("\n");
+const rowsHtml=(rows,o,hk,hidden)=>rows.map(([k,n])=>'<div class="line'+(k===hk&&hidden?" hid":"")+'"><b>'+n+'</b><span>'+esc(o[k])+'</span><button class="btn ghost sm" data-k="'+k+'" aria-label="Changer : '+n+'">Changer</button></div>').join("");
+const renderN=()=>{$("#nScen").innerHTML=rowsHtml(NROWS,nS,"nbesoin",nHid);$("#nScen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;nS[k]=other(list(k),nS[k]);renderN();setCur(ndrcText())}));$("#nHid").textContent=nHid?"Montrer le besoin caché":"Cacher le besoin caché";setTip("nTips",INTER_TIPS[nS.inter]||"")};
+const renderE=()=>{setTip("eTips",EV_TIPS[eS.evsit]||"");$("#eScen").innerHTML=rowsHtml(EROWS,eS,"",false);$("#eScen").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;eS[k]=other(list(k),eS[k]);renderE();setCur(ndrcText())}))};
+$("#nNew").addEventListener("click",()=>{NROWS.forEach(([k])=>nS[k]=pick(list(k)));nHid=true;renderN();pop($("#nego"));t1.set(20);setCur(ndrcText())});
+$("#eNew").addEventListener("click",()=>{EROWS.forEach(([k])=>eS[k]=pick(list(k)));renderE();pop($("#event"));t1.set(20);setCur(ndrcText())});
+$("#nHid").addEventListener("click",()=>{nHid=!nHid;renderN()});
+$("#nGo").addEventListener("click",()=>{t1.set(20);t1.start()});
+$("#eGo").addEventListener("click",()=>{t1.set(20);t1.start()});
+renderN();renderE();
+
+let eForm=FORMS[0];
+const setForm=f=>{
+  eForm=f;const nd=f==="BTS NDRC";
+  $("#tpBox").hidden=nd;$("#ndrcBox").hidden=!nd;
+  $("#form").innerHTML=FORMS.map(x=>'<button class="chip" aria-pressed="'+(x===f)+'" data-f="'+esc(x)+'">'+esc(x)+'</button>').join("");
+  $("#form").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>setForm(b.dataset.f)));
+  t1.set(nd?20:15);setCur(nd?ndrcText():examText());setGrille(f);
+};
+
+/* situations express */
+let cat="Toutes",hist=[],used=new Set(),cur=null;
+const renderCats=()=>{$("#cats").innerHTML=["Toutes"].concat(CATS).map(c=>'<button class="chip" aria-pressed="'+(c===cat)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("");$("#cats").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{cat=b.dataset.c;renderCats();draw()}))};
+const renderCard=(a,quiet)=>{
+  const c=$("#card");
+  c.innerHTML='<div class="meta"><span class="pill">'+esc(a[0])+'</span><span class="pill y">'+esc(a[5])+' min</span></div><h2>'+esc(a[1])+'</h2><div class="blk"><b>Contexte</b><p>'+esc(a[2])+'</p></div><div class="blk"><b>Objectif du vendeur</b><p>'+esc(a[3])+'</p></div>'+(a[4]?'<div class="blk secret"><b>Consigne secrète du client</b><p hidden>'+esc(a[4])+'</p><button class="btn ghost sm" style="margin-top:6px">Montrer au client</button></div>':"")+tipBox("sTips","Voir des pistes pour le débrief");
+  setTip("sTips",PISTES[a[1]]||"");
+  const s=c.querySelector(".secret");
+  if(s){const p=s.querySelector("p"),b=s.querySelector("button");b.addEventListener("click",()=>{p.hidden=!p.hidden;b.textContent=p.hidden?"Montrer au client":"Cacher à nouveau"})}
+  pop(c);t2.set(+a[5]||4);
+  if(!quiet)setCur("Situation express · "+a[1]+" ("+a[0]+")\nContexte : "+a[2]+"\nObjectif du vendeur : "+a[3]);
+};
+const draw=()=>{const pool=allSits().filter(a=>cat==="Toutes"||a[0]===cat);if(!pool.length){$("#card").innerHTML='<h2>Pas encore de situation ici</h2><p>Ajoute-en une dans « Mes cartes ».</p>';return}let free=pool.filter(a=>!used.has(a[1]));if(!free.length){pool.forEach(a=>used.delete(a[1]));free=pool}const a=pick(free.length>1?free.filter(x=>x!==cur):free);used.add(a[1]);if(cur)hist.push(cur);cur=a;renderCard(a)};
+$("#draw").addEventListener("click",draw);
+$("#prev").addEventListener("click",()=>{if(hist.length){cur=hist.pop();renderCard(cur)}});
+renderCats();cur=SITS[14];used.add(cur[1]);renderCard(cur,true);
+
+/* grille et fiche */
+let notes={},seen={};
+const renderGrille=()=>{
+  $("#grille").innerHTML=CRIT.map(([c,ind],i)=>'<div class="crit"><b>'+esc(c)+'</b><div class="ind">'+ind.map((t,j)=>'<button class="ck" aria-pressed="'+(!!seen[i+"-"+j])+'" data-s="'+i+"-"+j+'">'+esc(t)+'</button>').join("")+'</div></div>').join("");
+  $("#grille").querySelectorAll(".ck").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.s;seen[k]=!seen[k];b.setAttribute("aria-pressed",!!seen[k])}));
+  $("#evalG").innerHTML=CRIT.map(([c],i)=>'<div class="crit"><b>'+esc(c)+'</b><div>'+LV.map((l,j)=>'<button class="lv" aria-pressed="'+(notes[i]===j)+'" data-i="'+i+'" data-j="'+j+'">'+l+'</button>').join("")+'</div></div>').join("");
+  $("#evalG").querySelectorAll(".lv").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i,j=+b.dataset.j;notes[i]=notes[i]===j?undefined:j;renderGrille()}));
+};
+function setGrille(f){gForm=f;CRIT=GRILLES[f].c;notes={};seen={};$("#gHint").textContent=GRILLES[f].h;$("#gForm").innerHTML=FORMS.map(x=>'<button class="chip" aria-pressed="'+(x===f)+'" data-g="'+esc(x)+'">'+esc(x)+'</button>').join("");$("#gForm").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>setGrille(b.dataset.g)));renderGrille()}
+setForm(FORMS[0]);
+const copy=(txt,m,okTxt)=>{const ok=()=>{m.textContent=okTxt},ko=()=>{m.textContent="Copie impossible ici : sélectionne le texte à la main."};try{navigator.clipboard.writeText(txt).then(ok,ko)}catch(e){ko()}setTimeout(()=>{m.textContent=""},3000)};
+$("#resetGrille").addEventListener("click",()=>{notes={};seen={};["vu","qv","forts","axes"].forEach(id=>$("#"+id).value="");renderGrille()});
+$("#copyBilan").addEventListener("click",()=>{
+  let t=curText+"\n\nObservé pendant le passage\n"+CRIT.map(([c,ind],i)=>{const ok=ind.filter((x,j)=>seen[i+"-"+j]);return c+" : "+(ok.length?ok.join(" ; "):"rien de noté")}).join("\n");
+  t+="\n\nVu ou entendu : "+($("#vu").value||"—")+"\nQuestion pour le vendeur : "+($("#qv").value||"—");
+  const ev=Object.keys(notes).some(k=>notes[k]!==undefined)||$("#forts").value||$("#axes").value;
+  if(ev)t+="\n\nÉvaluation de la formatrice\n"+CRIT.map(([c],i)=>c+" : "+(notes[i]===undefined?"non évalué":LV[notes[i]])).join("\n")+"\nPoints forts : "+($("#forts").value||"—")+"\nAxes de progrès : "+($("#axes").value||"—");
+  copy(t,$("#m2"),"Bilan copié.");
+});
+$("#copyFiche").addEventListener("click",()=>copy("Fiche client\nClient : "+($("#fNom").value||"—")+"\nAchat : "+($("#fAchat").value||"—")+"\nMotif : "+($("#fMotif").value||"—")+"\nSolution : "+($("#fSol").value||"—")+"\nSuivi : "+($("#fSuivi").value||"—"),$("#m3"),"Fiche copiée."));
+
+/* mes cartes */
+$("#aC").innerHTML=CATS.map(c=>'<option>'+esc(c)+'</option>').join("");
+const JOPTS=UNIV.map(u=>["prod:"+u,"Produit · "+u]).concat([["profil","Profil client"],["contexte","Parcours du client"],["besoin","Besoin caché"],["obj","Objection"],["secteur","BTS NDRC · Entreprise"],["inter","BTS NDRC · Interlocuteur"],["objectif","BTS NDRC · Objectif"],["marge","BTS NDRC · Marge de manœuvre"],["nbesoin","BTS NDRC · Besoin caché"],["event","BTS NDRC · Événement"]]);
+$("#jL").innerHTML=JOPTS.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join("");
+const optName=k=>(JOPTS.find(o=>o[0]===k)||[k,k])[1];
+const renderMine=()=>{
+  const items=mine.sits.map((a,i)=>({t:"Situation express · "+a.t,del:()=>mine.sits.splice(i,1)})).concat(mine.jdr.map((x,i)=>({t:optName(x.k)+" · "+x.t,del:()=>mine.jdr.splice(i,1)})));
+  const ul=$("#mine");
+  if(!items.length){ul.innerHTML='<li class="hint">Aucune carte ajoutée pour l\'instant.</li>';return}
+  ul.innerHTML=items.map((it,i)=>'<li><span>'+esc(it.t)+'</span><button class="btn ghost sm" data-d="'+i+'">Supprimer</button></li>').join("");
+  ul.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{items[+b.dataset.d].del();save();renderMine()}));
+};
+$("#fAct").addEventListener("submit",e=>{e.preventDefault();const t=$("#aT").value.trim(),x=$("#aX").value.trim(),o=$("#aO").value.trim();if(!t||!x||!o)return;mine.sits.push({c:$("#aC").value,t,x,o,s:$("#aS").value.trim(),d:Math.max(1,Math.min(30,+$("#aD").value||5))});save();e.target.reset();$("#aD").value=5;renderMine()});
+$("#fJdr").addEventListener("submit",e=>{e.preventDefault();const t=$("#jT").value.trim();if(!t)return;mine.jdr.push({k:$("#jL").value,t});save();$("#jT").value="";renderMine()});
+renderMine();
+
+/* quiz et jeux */
+const QUIZ=[
+["Vente","Laquelle est une question ouverte ?",["Vous cherchez un canapé ?","Quel usage allez-vous faire de ce canapé ?","Vous préférez le gris ?","C'est pour vous ?"],1,"Une question ouverte ne se répond pas par oui ou par non : elle invite le client à s'exprimer."],
+["Vente","Dans la méthode CAP, que veut dire le A ?",["Accueil","Argument","Avantage","Achat"],2,"Caractéristique, Avantage, Preuve : on part de la caractéristique du produit, on montre l'avantage pour le client, puis on le prouve."],
+["Vente","Dans SONCAS, le N correspond à…",["Négociation","Nouveauté","Nécessité","Notoriété"],1,"SONCAS : Sécurité, Orgueil, Nouveauté, Confort, Argent, Sympathie. Ce sont les grandes motivations d'achat."],
+["Vente","Un client motivé par le S de SONCAS cherche surtout…",["à être rassuré","à se démarquer","le prix le plus bas","le dernier modèle"],0,"S = Sécurité : garanties, fiabilité, service après-vente, avis d'autres clients."],
+["Vente","Pourquoi reformuler le besoin du client ?",["Pour gagner du temps","Pour vérifier qu'on a compris et montrer qu'on écoute","Pour éviter les objections","Pour parler à sa place"],1,"La reformulation valide la compréhension et rassure le client avant d'argumenter."],
+["Vente","Face à une objection, la première chose à faire est de…",["contredire le client","baisser le prix","laisser le client s'exprimer et accueillir l'objection","changer de produit"],2,"On accueille l'objection sans la combattre, on la questionne, on y répond, puis on vérifie que la réponse convient."],
+["Vente","Proposer une coque de protection avec un smartphone, c'est…",["de la montée en gamme","de la vente complémentaire","de la prospection","de la fidélisation"],1,"Vente complémentaire : un produit qui accompagne l'achat. La montée en gamme consiste à proposer un modèle supérieur."],
+["Vente","Lequel est un signal d'achat ?",["Le client regarde sa montre","Le client demande les délais de livraison","Le client dit « je regarde »","Le client parle d'un concurrent"],1,"Quand le client se projette (livraison, coloris, paiement), c'est le moment de proposer de conclure."],
+["Calcul","Comment calcule-t-on le panier moyen ?",["CA ÷ nombre de visiteurs","CA ÷ nombre de tickets","Nombre d'articles ÷ nombre de tickets","Ventes ÷ objectif"],1,"Panier moyen = chiffre d'affaires ÷ nombre de tickets de caisse."],
+["Calcul","300 visiteurs, 60 acheteurs : quel est le taux de transformation ?",["5 %","20 %","30 %","60 %"],1,"60 ÷ 300 × 100 = 20 %."],
+["Calcul","Un article coûte 50 € HT. Quel est son prix TTC avec une TVA à 20 % ?",["55 €","60 €","62,50 €","70 €"],1,"50 × 1,20 = 60 €."],
+["Calcul","L'indice de vente mesure…",["le nombre d'articles par ticket","le nombre de clients par heure","la marge par article","le nombre de retours"],0,"Indice de vente = nombre d'articles vendus ÷ nombre de tickets. Il mesure la capacité à vendre plusieurs articles à un même client."],
+["Calcul","Un pull à 40 € avec 25 % de remise coûte…",["25 €","28 €","30 €","35 €"],2,"40 × 0,75 = 30 €."],
+["Magasin et omnicanal","Le click and collect, c'est…",["commander en ligne et retirer en magasin","payer sans contact","se faire livrer à domicile","réserver un essai"],0,"Le client commande sur internet, puis retire sa commande en point de vente."],
+["Magasin et omnicanal","Une tête de gondole, c'est…",["le premier rayon du magasin","l'extrémité d'un rayon, face à l'allée","la caisse","le haut d'une étagère"],1,"Un emplacement très visible, souvent utilisé pour les promotions et les nouveautés."],
+["Magasin et omnicanal","Se renseigner sur internet puis acheter en magasin, c'est le phénomène…",["ROPO","CRM","B2B","SAV"],0,"ROPO : Research Online, Purchase Offline."],
+["Magasin et omnicanal","Le facing, c'est…",["l'accueil face au client","le nombre de produits identiques visibles en façade du rayon","la vitrine","l'étiquetage des prix"],1,"Plus un produit a de facing, plus il est visible pour le client."],
+["Droit et réclamation","Pour un achat en ligne, le délai de rétractation légal est de…",["7 jours","14 jours","30 jours","Il n'y en a pas"],1,"14 jours pour un achat à distance. En magasin, il n'existe pas de droit de rétractation légal : un retour dépend de la politique de l'enseigne."],
+["Droit et réclamation","Pour un bien neuf, la garantie légale de conformité dure…",["6 mois","1 an","2 ans","5 ans"],2,"2 ans à partir de la livraison, pour un bien neuf."],
+["Droit et réclamation","Face à un client mécontent, il vaut mieux…",["se justifier tout de suite","écouter sans interrompre, puis reformuler","éviter le sujet","lui donner raison sur tout"],1,"Écouter, reformuler, s'excuser pour la gêne, puis proposer une solution."],
+["Droit et réclamation","Quand une demande dépasse ce que le vendeur peut accorder, il…",["refuse sèchement","promet quand même","sollicite son responsable","laisse le client partir"],2,"Le conseiller sollicite l'appui de sa hiérarchie quand la situation l'exige."],
+["Négociation","En négociation, une bonne règle est de…",["céder vite pour conclure","ne jamais rien céder","ne faire aucune concession sans contrepartie","annoncer sa limite dès le début"],2,"Chaque concession s'échange contre quelque chose : volume, durée d'engagement, délai de paiement…"],
+["Négociation","Une contrepartie, c'est par exemple…",["une remise sans condition","un engagement d'un an en échange d'une remise","un cadeau surprise","une baisse de prix immédiate"],1,"Le client obtient quelque chose et donne quelque chose en retour."],
+["Négociation","En prospection téléphonique, l'objectif de l'appel est souvent…",["de vendre tout de suite","d'obtenir un rendez-vous","de lire la plaquette","de parler du prix"],1,"Au téléphone, on vise une étape suivante concrète, en général un rendez-vous."]
+];
+const QUI=[
+["Je mesure le montant moyen dépensé par un client à chaque passage en caisse.","Le panier moyen"],
+["Je suis le pourcentage de visiteurs qui deviennent acheteurs.","Le taux de transformation"],
+["Je consiste à proposer un modèle supérieur à celui que le client regardait.","La montée en gamme"],
+["Je suis une réserve du client qui freine l'achat.","L'objection"],
+["Je redis avec mes mots ce que le client vient d'exprimer.","La reformulation"],
+["Je suis l'extrémité d'un rayon, face à l'allée.","La tête de gondole"],
+["Je suis une commande passée en ligne et retirée en magasin.","Le click and collect"],
+["Je regroupe six motivations d'achat : sécurité, orgueil, nouveauté, confort, argent, sympathie.","SONCAS"],
+["Je suis ce que le client donne en échange d'une concession.","La contrepartie"],
+["Je suis l'ensemble des actions pour que le client revienne.","La fidélisation"],
+["Je suis le nombre par lequel on multiplie le prix d'achat HT pour obtenir le prix de vente TTC.","Le coefficient multiplicateur"],
+["Je suis la recherche de nouveaux clients.","La prospection"],
+["Je suis l'art de présenter les produits pour les mettre en valeur dans le point de vente.","Le merchandising (marchandisage)"],
+["Je suis le nombre moyen d'articles par ticket de caisse.","L'indice de vente"]
+];
+const OUV=[
+["Vous cherchez un canapé ?","Que recherchez-vous pour votre salon ?"],
+["C'est pour offrir ?","Pour qui est ce cadeau ?"],
+["Vous avez un budget ?","Quel budget avez-vous prévu ?"],
+["Vous courez souvent ?","Comment pratiquez-vous la course à pied ?"],
+["Votre ancienne machine vous plaisait ?","Qu'est-ce qui vous plaisait dans votre ancienne machine ?"],
+["C'est pour un usage quotidien ?","À quelle fréquence allez-vous l'utiliser ?"],
+["Le prix est important pour vous ?","Qu'est-ce qui compte le plus pour vous dans ce choix ?"],
+["Vous êtes satisfait de votre fournisseur actuel ?","Que pensez-vous de votre fournisseur actuel ?"],
+["Vous voulez être livré ?","Comment souhaitez-vous récupérer votre achat ?"],
+["Vous avez des questions ?","Quelles questions vous restent-il ?"]
+];
+const VF=[
+["Le premier produit scanné avec un code-barres en magasin était un paquet de chewing-gums.",true,"C'était en 1974, dans un supermarché de l'Ohio, aux États-Unis."],
+["Le Black Friday est né au Royaume-Uni.",false,"Il vient des États-Unis : c'est le lendemain de Thanksgiving, qui lance les achats de Noël."],
+["Un prix qui se termine par ,99 est ce qu'on appelle un prix psychologique.",true,"9,99 € paraît nettement moins cher que 10 €, alors que l'écart n'est que d'un centime."],
+["En France, depuis 2023, le ticket de caisse n'est plus imprimé automatiquement.",true,"Depuis le 1er août 2023, il est remis seulement si le client le demande, sauf exceptions."],
+["En France, chaque magasin choisit librement les dates de ses soldes.",false,"Les dates des soldes sont fixées par la réglementation."],
+["La musique diffusée dans un magasin peut influencer le comportement des clients.",true,"Des études ont montré, par exemple, qu'une musique lente incite à flâner plus longtemps."],
+["Le Bon Marché, à Paris, est souvent cité comme l'un des premiers grands magasins.",true,"Aristide Boucicaut en a fait un grand magasin au milieu du XIXe siècle."],
+["Un client mécontent garde en général sa mauvaise expérience pour lui.",false,"Les clients déçus en parlent souvent autour d'eux, et aujourd'hui aussi en ligne."],
+["Les produits placés à hauteur des yeux sont les plus vus.",true,"C'est pour ça que les magasins y placent les produits qu'ils veulent mettre en avant."],
+["Un sourire ne s'entend pas au téléphone.",false,"Le sourire change la voix : le client le perçoit, même sans vous voir."],
+["Le mot « marketing » est d'origine française.",false,"Il vient de l'anglais market, le marché."],
+["Dans les supermarchés, les produits de base sont souvent placés au fond du magasin.",true,"Le client traverse ainsi les rayons et voit d'autres produits en chemin."]
+];
+const MALADROIT=[
+["C'est pas mon rayon.","Je vous accompagne vers mon collègue, il connaît très bien ce produit."],
+["Je peux vous aider ?","Bonjour, qu'est-ce qui vous amène aujourd'hui ?"],
+["Il n'y en a plus.","Ce modèle a eu beaucoup de succès : je peux vous le commander ou vous montrer un modèle équivalent."],
+["C'est pas cher.","C'est un très bon rapport qualité-prix, je vous explique pourquoi."],
+["Vous vous trompez.","Je comprends, je vais vous montrer comment ça fonctionne."],
+["Je ne sais pas.","Bonne question, je vérifie et je reviens vers vous tout de suite."],
+["Ce n'est pas de ma faute.","Je suis désolé pour ce désagrément, voyons ensemble comment le régler."],
+["Calmez-vous.","Je comprends que ce soit agaçant, je vous écoute."],
+["Vous voulez autre chose ?","Pour l'entretien, beaucoup de clients prennent aussi ce produit : ça pourrait vous être utile ?"],
+["Le système ne veut pas.","Je n'arrive pas à le faire depuis ma caisse, je demande à ma responsable une autre solution."],
+["C'est la politique du magasin.","Voilà ce que je peux vous proposer…"],
+["Tout le monde prend celui-là.","C'est l'un de nos modèles les plus appréciés, notamment pour sa solidité."]
+];
+const ANAG=[["OBJECTION","Une réserve du client qui freine l'achat"],["PROSPECTION","La recherche de nouveaux clients"],["FIDELISATION","Faire revenir le client"],["REFORMULATION","Redire avec ses mots ce que le client a dit"],["ARGUMENT","Une raison d'acheter, adaptée au client"],["CONCLUSION","Le moment de la décision"],["VITRINE","Ce que voit le passant depuis la rue"],["ETIQUETTE","Elle porte le prix"],["PROMOTION","Une offre pour une durée limitée"],["NEGOCIATION","Trouver un accord gagnant-gagnant"],["GARANTIE","Elle rassure le client sur la durée"],["COMMANDE","Ce que passe le client quand le produit n'est pas en stock"]];
+const ABSURDE=[
+["Je n'achète jamais rien le mardi.","C'est une habitude à laquelle vous tenez, je comprends. Je peux vous le mettre de côté jusqu'à demain : vers quelle heure pensez-vous repasser ?"],
+["Mon horoscope m'a déconseillé les achats aujourd'hui.","Je respecte ça. Profitons d'aujourd'hui pour tout préparer : je vous le réserve, et vous n'aurez plus qu'à valider le jour qui vous convient."],
+["Cette couleur ne va pas avec mon chat.","Il est de quelle couleur, votre chat ? Ce modèle existe aussi en gris anthracite : il s'accordera très bien avec lui."],
+["Je ne peux pas, mon poisson rouge n'est pas d'accord.","Il faut convaincre toute la famille, alors ! Qu'est-ce qui le fait hésiter, d'après vous ? Si c'est la place, ce modèle est très compact."],
+["C'est trop bien, ça me fait peur.","C'est vrai que c'est un bel achat. Qu'est-ce qui vous inquiète exactement ? Vous pouvez l'essayer ici avant de décider."],
+["Je préfère attendre la version de 2090.","Je comprends l'envie d'avoir le dernier modèle. Celui-ci est le plus récent aujourd'hui : qu'est-ce que vous aimeriez qu'il fasse de plus ?"],
+["Votre stylo n'est pas assez joli pour que je signe.","Vous avez raison, une belle décision mérite un beau stylo : prenez celui-ci. Et si ce n'était pas le stylo, qu'est-ce qui vous ferait encore hésiter ?"],
+["Je ne fais confiance qu'aux vendeurs qui portent un chapeau.","Pas de chapeau aujourd'hui, mais j'ai les avis de nos clients et la garantie de deux ans. Qu'est-ce qui vous aiderait à me faire confiance ?"]
+];
+const scramble=w=>{const a=w.split("");let s=w,n=0;while(s===w&&n++<20){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}s=a.join("")}return s};
+QUIZ.push(...[["Vente", "Que veut dire QQOQCCP ?", ["Une méthode de questionnement : Qui, Quoi, Où, Quand, Comment, Combien, Pourquoi", "Un indicateur de vente", "Un type de contrat", "Une technique de merchandising"], 0, "C'est une méthode pour faire le tour d'une situation ou d'un besoin, sans rien oublier."], ["Vente", "Une question fermée appelle…", ["une réponse longue", "une réponse par oui ou non, ou un choix précis", "aucune réponse", "une objection"], 1, "Elle sert à vérifier ou à faire préciser, par exemple : « Vous préférez le bleu ou le gris ? »"], ["Vente", "Pendant la découverte, qui doit parler le plus ?", ["Le vendeur", "Le client", "Les deux autant", "Le responsable"], 1, "Le vendeur pose des questions et écoute : c'est le client qui donne les informations utiles."], ["Vente", "Dans SONCAS, le C correspond à…", ["Confort", "Contrat", "Conclusion", "Crédit"], 0, "Confort : facilité d'utilisation, gain de temps, tranquillité."], ["Vente", "Un client motivé par l'Orgueil (SONCAS) est sensible…", ["au prix", "à l'image et au prestige", "à la sécurité", "à la nouveauté"], 1, "Il veut être valorisé : marque, exclusivité, qualité reconnue."], ["Vente", "« Ce matelas a une mousse à mémoire de forme », c'est…", ["une caractéristique", "un avantage", "une preuve", "une objection"], 0, "C'est une caractéristique du produit. L'avantage serait : « il épouse la forme de votre corps »."], ["Vente", "La meilleure façon d'argumenter, c'est…", ["citer toutes les caractéristiques", "partir des besoins exprimés par le client", "parler du prix d'abord", "comparer avec la concurrence"], 1, "Un argument n'a de valeur que s'il répond à ce que le client a dit."], ["Vente", "Après avoir répondu à une objection, on…", ["passe à autre chose", "vérifie que la réponse convient au client", "baisse le prix", "conclut immédiatement"], 1, "« Est-ce que ça répond à votre question ? » On s'assure que le doute est levé."], ["Vente", "Répondre « oui, mais… » à une objection risque…", ["de rassurer le client", "de contredire le client", "d'accélérer la vente", "de le fidéliser"], 1, "Le « mais » efface ce qui précède. Mieux vaut « oui, et… » ou une question."], ["Vente", "Lequel est un signal d'achat verbal ?", ["« Vous l'avez en bleu ? »", "« Je regarde »", "« Bonjour »", "« Il fait beau »"], 0, "Le client se projette dans l'achat : c'est le moment de proposer de conclure."], ["Calcul", "Acheté 40 € HT, vendu 60 € HT. Quelle est la marge brute ?", ["10 €", "20 €", "40 €", "60 €"], 1, "60 − 40 = 20 € de marge brute par produit."], ["Calcul", "Prix TTC 120 €, TVA 20 %. Quel est le prix HT ?", ["96 €", "100 €", "104 €", "110 €"], 1, "120 ÷ 1,20 = 100 €. Attention : on ne retire pas 20 % du prix TTC."], ["Calcul", "Pour le taux de marque, on divise la marge par…", ["le prix d'achat HT", "le prix de vente HT", "le prix de vente TTC", "le chiffre d'affaires"], 1, "Taux de marque = marge ÷ prix de vente HT × 100."], ["Calcul", "Pour le taux de marge, on divise la marge par…", ["le prix d'achat HT", "le prix de vente HT", "le prix TTC", "le nombre de ventes"], 0, "Taux de marge = marge ÷ prix d'achat HT × 100."], ["Calcul", "1 000 € de chiffre d'affaires, 25 tickets. Quel est le panier moyen ?", ["25 €", "40 €", "50 €", "250 €"], 1, "1 000 ÷ 25 = 40 €."], ["Calcul", "Pour augmenter le panier moyen, on peut…", ["réduire le nombre de clients", "proposer des ventes complémentaires", "fermer plus tôt", "supprimer les promotions"], 1, "Vente complémentaire et montée en gamme augmentent le montant de chaque ticket."], ["Calcul", "Un article à 50 € baisse de 20 %, puis remonte de 20 %. Il coûte…", ["50 €", "48 €", "52 €", "40 €"], 1, "50 × 0,8 = 40 €, puis 40 × 1,2 = 48 €. Les pourcentages ne s'annulent pas."], ["Magasin et omnicanal", "Une zone froide, dans un magasin, c'est…", ["le rayon des surgelés", "une zone où les clients passent peu", "l'entrée", "la réserve"], 1, "On y place souvent des produits très recherchés pour y attirer les clients."], ["Magasin et omnicanal", "Le linéaire, c'est…", ["la longueur d'étagère consacrée à un produit", "une file d'attente", "un type de promotion", "une ligne de caisse"], 0, "Plus un produit a de linéaire, plus il est visible."], ["Magasin et omnicanal", "Le drive, c'est…", ["la livraison à domicile", "le retrait en voiture de courses commandées en ligne", "un parking", "une caisse automatique"], 1, "Le client commande en ligne et récupère ses courses presque sans sortir de sa voiture."], ["Magasin et omnicanal", "Une PLV, c'est…", ["une publicité sur le lieu de vente", "un prix de lancement", "un produit de faible valeur", "un logiciel de caisse"], 0, "Présentoirs, affiches, stop-rayons : tout ce qui attire l'attention dans le magasin."], ["Magasin et omnicanal", "Un parcours client omnicanal, c'est…", ["passer uniquement par internet", "utiliser plusieurs canaux (site, appli, magasin) pour un même achat", "acheter dans plusieurs magasins", "payer en plusieurs fois"], 1, "Par exemple : repérer un produit sur l'appli, l'essayer en magasin, le commander en ligne."], ["Magasin et omnicanal", "L'art d'organiser l'espace de vente s'appelle…", ["le merchandising", "la prospection", "la négociation", "la logistique"], 0, "Le merchandising (ou marchandisage) organise l'espace pour faciliter l'achat."], ["Droit et réclamation", "En magasin, le client a-t-il un droit légal de rétractation ?", ["Oui, 14 jours", "Oui, 7 jours", "Non : cela dépend de la politique de l'enseigne", "Oui, 30 jours"], 2, "Le délai légal de 14 jours concerne la vente à distance. En magasin, c'est la politique de l'enseigne qui s'applique."], ["Droit et réclamation", "Les prix doivent être affichés…", ["seulement sur demande", "de façon visible et lisible pour le client", "seulement en caisse", "seulement en vitrine"], 1, "L'affichage des prix est une obligation du commerçant."], ["Droit et réclamation", "Face à une réclamation, l'ordre conseillé est…", ["solution, écoute, excuses", "écoute, reformulation, solution, suivi", "excuses, justification, refus", "refus, puis responsable"], 1, "On écoute d'abord, on reformule, on propose une solution, puis on s'assure du suivi."], ["Droit et réclamation", "Un client mécontent bien traité…", ["ne revient jamais", "peut devenir un client fidèle", "demande toujours un remboursement", "porte toujours plainte"], 1, "Une réclamation bien gérée renforce souvent la confiance."], ["Droit et réclamation", "Les données personnelles d'un client…", ["peuvent être partagées librement", "doivent être protégées et utilisées seulement pour ce qui est prévu", "appartiennent au vendeur", "peuvent être affichées en caisse"], 1, "Le RGPD encadre leur collecte et leur utilisation."], ["Négociation", "Avant une négociation, il faut connaître…", ["sa marge de manœuvre et ses limites", "seulement le prix catalogue", "l'âge du client", "le chiffre d'affaires du concurrent"], 0, "Savoir jusqu'où on peut aller, et ce qu'on demandera en échange."], ["Négociation", "Une bonne concession est…", ["grande et rapide", "petite, progressive et échangée", "annoncée dès le début", "faite sans en parler"], 1, "On cède peu, progressivement, et toujours contre quelque chose."], ["Négociation", "Un accord gagnant-gagnant, c'est…", ["le vendeur gagne tout", "le client gagne tout", "chacun y trouve son intérêt", "personne n'est satisfait"], 2, "C'est la base d'une relation durable avec un client professionnel."], ["Négociation", "À la fin d'une négociation, on…", ["part vite", "récapitule ce qui a été convenu", "propose une nouvelle remise", "laisse le client tout rédiger"], 1, "Récapituler évite les malentendus et engage les deux parties."], ["Négociation", "« Votre concurrent fait 10 % de moins. » Première chose à faire :", ["s'aligner tout de suite", "questionner sur l'offre concurrente", "quitter la négociation", "critiquer le concurrent"], 1, "Comparer ce qui est comparable avant de répondre."], ["Relation client", "Écouter activement, c'est…", ["attendre son tour pour parler", "montrer qu'on écoute et reformuler", "seulement prendre des notes", "hocher la tête sans écouter"], 1, "Regard, relances, reformulation : le client se sent compris."], ["Relation client", "Un sourire au téléphone…", ["ne sert à rien", "s'entend dans la voix", "est interdit", "remplace la découverte"], 1, "Le client le perçoit, même sans vous voir."], ["Relation client", "La prise de congé sert à…", ["finir vite", "laisser une bonne dernière impression", "encaisser", "vérifier le stock"], 1, "Remercier, récapituler, souhaiter une bonne journée : le client s'en souviendra."]]);
+QUIZ.push(...[["Vente", "Le premier contact avec le client sert surtout à…", ["vendre tout de suite", "créer un climat de confiance", "annoncer les promotions", "vérifier le stock"], 1, "Un accueil réussi met le client à l'aise et ouvre la discussion."], ["Vente", "Quelle question aide le mieux à découvrir le besoin ?", ["Vous voulez ce modèle ?", "Comment allez-vous l'utiliser ?", "C'est pour vous ?", "Vous avez vu le prix ?"], 1, "Une question ouverte sur l'usage fait parler le client de son vrai besoin."], ["Vente", "« Si je comprends bien, vous cherchez un modèle léger pour voyager ? » C'est…", ["une objection", "une reformulation", "une conclusion", "une argumentation"], 1, "On redit le besoin avec ses mots pour vérifier qu'on a bien compris."], ["Vente", "Dans SONCAS, le A correspond à…", ["Avantage", "Argent", "Accueil", "Achat"], 1, "Argent : le client cherche une bonne affaire, il veut maîtriser son budget."], ["Vente", "Dans SONCAS, le dernier S correspond à…", ["Service", "Sympathie", "Sécurité", "Soldes"], 1, "Sympathie : le client achète aussi parce qu'il se sent bien avec le vendeur ou la marque."], ["Vente", "Un argument convainc mieux quand il est…", ["long et technique", "adapté au besoin du client et prouvé", "répété plusieurs fois", "dit très vite"], 1, "Un avantage relié au besoin, avec une preuve (démonstration, essai, avis), convainc mieux."], ["Vente", "Une démonstration du produit sert de…", ["preuve", "objection", "reformulation", "prospection"], 0, "Elle montre concrètement ce que le vendeur avance."], ["Vente", "« Je vais réfléchir » est souvent…", ["un vrai oui", "une objection qui cache un frein", "un refus définitif", "une question"], 1, "Il faut faire émerger ce qui fait hésiter : le prix, la couleur, le besoin d'un avis…"], ["Vente", "Le bon moment pour proposer de conclure, c'est…", ["dès l'accueil", "quand le client montre des signaux d'achat", "après avoir présenté tout le rayon", "jamais : c'est au client de le dire"], 1, "Questions sur la livraison, le paiement, les coloris : le client se projette."], ["Vente", "Proposer un modèle supérieur à celui que le client regardait, c'est…", ["la vente complémentaire", "la montée en gamme", "la prospection", "la fidélisation"], 1, "La montée en gamme doit répondre à un vrai besoin du client."], ["Vente", "Un vendeur qui parle tout le temps…", ["rassure toujours le client", "risque de passer à côté du besoin", "conclut plus vite", "fidélise mieux"], 1, "Pour découvrir le besoin, il faut surtout écouter."], ["Vente", "Une bonne prise de congé…", ["se fait le plus vite possible", "remercie, récapitule et donne envie de revenir", "annonce seulement les prochaines promotions", "se fait sans regarder le client"], 1, "C'est la dernière impression que le client garde du magasin."], ["Calcul", "Un article coûte 80 € TTC avec une TVA à 20 %. Combien de TVA dans ce prix ?", ["16 €", "13,33 €", "20 €", "10 €"], 1, "Prix HT = 80 ÷ 1,2 = 66,67 €. TVA = 80 − 66,67 = 13,33 €."], ["Calcul", "Prix d'achat HT 30 €, coefficient multiplicateur 2,4. Quel est le prix de vente TTC ?", ["60 €", "72 €", "54 €", "84 €"], 1, "30 × 2,4 = 72 €."], ["Calcul", "Acheté 50 € HT, vendu 75 € HT. Quel est le taux de marge ?", ["25 %", "33 %", "50 %", "75 %"], 2, "Marge = 25 €. 25 ÷ 50 × 100 = 50 %."], ["Calcul", "Acheté 50 € HT, vendu 75 € HT. Quel est le taux de marque ?", ["25 %", "33 %", "50 %", "75 %"], 1, "25 ÷ 75 × 100 ≈ 33 %."], ["Calcul", "500 visiteurs, 125 ventes. Quel est le taux de transformation ?", ["12,5 %", "20 %", "25 %", "40 %"], 2, "125 ÷ 500 × 100 = 25 %."], ["Calcul", "200 tickets, 500 articles vendus. Quel est l'indice de vente ?", ["2", "2,5", "3", "0,4"], 1, "500 ÷ 200 = 2,5 articles par ticket."], ["Calcul", "Objectif du mois : 20 000 €. Réalisé : 15 000 €. Quel est le taux de réalisation ?", ["25 %", "60 %", "75 %", "133 %"], 2, "15 000 ÷ 20 000 × 100 = 75 %."], ["Calcul", "Le chiffre d'affaires passe de 10 000 € à 12 000 €. Quelle est l'évolution ?", ["+ 2 %", "+ 12 %", "+ 20 %", "+ 120 %"], 2, "(12 000 − 10 000) ÷ 10 000 × 100 = + 20 %."], ["Calcul", "Un lot de 3 produits à 4 € pièce est vendu 10 €. Quelle est l'économie ?", ["2 €, soit environ 17 %", "3 €, soit 25 %", "1 €, soit 10 %", "2 €, soit 20 %"], 0, "Prix normal : 12 €. Économie : 2 €. 2 ÷ 12 ≈ 17 %."], ["Calcul", "Le panier moyen est de 40 €. Comment passer à 45 € sans plus de clients ?", ["Fermer plus tard", "Vendre en moyenne 5 € de complément par ticket", "Baisser tous les prix", "Supprimer un rayon"], 1, "La vente complémentaire augmente le montant de chaque ticket."], ["Magasin et omnicanal", "Une zone chaude, dans un magasin, c'est…", ["le rayon des plats chauds", "un endroit très fréquenté", "la réserve", "le bureau du responsable"], 1, "L'entrée, l'allée principale, les abords des caisses : on y passe beaucoup."], ["Magasin et omnicanal", "Les petits produits placés près des caisses sont souvent…", ["des achats d'impulsion", "des produits lourds", "des produits rares", "des produits en rupture"], 0, "On les attrape au dernier moment, en attendant de payer."], ["Magasin et omnicanal", "Le « ship from store », c'est…", ["expédier une commande internet depuis le stock d'un magasin", "livrer le magasin", "un bateau de livraison", "un transfert entre entrepôts"], 0, "Le magasin sert d'entrepôt pour les commandes en ligne."], ["Magasin et omnicanal", "L'e-réservation, c'est…", ["réserver en ligne un article pour le voir ou l'acheter en magasin", "payer seulement en ligne", "louer un produit", "réserver une table au restaurant"], 0, "Le client s'assure que l'article l'attend en magasin."], ["Magasin et omnicanal", "Un facing de 3, c'est…", ["3 produits identiques visibles de face, côte à côte", "3 rayons", "3 étiquettes", "3 promotions"], 0, "C'est le nombre de produits identiques alignés en façade du rayon."], ["Magasin et omnicanal", "Pourquoi faire passer devant les produits les plus anciens ?", ["Pour que le rayon soit plus joli", "Pour les vendre en premier", "Pour les cacher", "Pour compter le stock"], 1, "C'est surtout important pour les produits qui ont une date limite."], ["Magasin et omnicanal", "Une rupture de stock, c'est…", ["un produit cassé", "un produit qui manque en rayon", "une baisse de prix", "une erreur de caisse"], 1, "Elle fait perdre des ventes et déçoit le client : il faut la signaler vite."], ["Magasin et omnicanal", "L'inventaire sert à…", ["compter le stock réel", "fixer les prix", "recruter", "faire la vitrine"], 0, "On compare le stock réel au stock enregistré."], ["Magasin et omnicanal", "Acheter sur le site, puis rendre l'article en magasin, c'est un parcours…", ["omnicanal", "de vente forcée", "de prospection", "de rupture"], 0, "Plusieurs canaux sont utilisés pour un même achat."], ["Magasin et omnicanal", "La vitrine sert d'abord à…", ["stocker les produits", "donner envie d'entrer", "afficher seulement les horaires", "cacher la réserve"], 1, "C'est le premier contact visuel entre le passant et le magasin."], ["Droit et réclamation", "La garantie légale de conformité s'applique…", ["seulement si le client a payé une extension", "automatiquement, sans frais en plus", "seulement sur internet", "seulement pendant 6 mois"], 1, "Le vendeur la doit, que le client ait pris une extension de garantie ou non."], ["Droit et réclamation", "Une extension de garantie, c'est…", ["obligatoire", "un service payant et facultatif", "la garantie légale", "une assurance habitation"], 1, "Elle s'ajoute à la garantie légale, au choix du client."], ["Droit et réclamation", "Un client demande quelque chose qui dépasse ce que vous pouvez accorder. Vous…", ["improvisez", "faites appel à votre responsable", "refusez sèchement", "promettez quand même"], 1, "Savoir passer le relais fait partie du métier."], ["Droit et réclamation", "Après une rétractation sur un achat en ligne, qui paie en général le retour ?", ["Toujours le vendeur", "Le client, sauf si le vendeur a prévu autre chose", "L'État", "Le transporteur"], 1, "Sauf mention contraire du vendeur, les frais de retour sont en général à la charge du client."], ["Droit et réclamation", "Une fiche de réclamation sert à…", ["oublier le problème", "garder une trace et assurer le suivi", "sanctionner le vendeur", "éviter de répondre"], 1, "Elle permet de suivre la réclamation jusqu'à ce qu'elle soit réglée."], ["Droit et réclamation", "Quand un client est très en colère, il vaut mieux…", ["hausser le ton", "rester calme et l'écouter jusqu'au bout", "partir", "lui couper la parole"], 1, "Le calme du vendeur aide le client à se calmer."], ["Droit et réclamation", "Les soldes peuvent-ils avoir lieu à n'importe quelle date ?", ["Oui", "Non, leurs dates sont encadrées", "Seulement en été", "Seulement sur internet"], 1, "Ils ont lieu pendant des périodes fixées par la réglementation."], ["Droit et réclamation", "Pour envoyer de la publicité par e-mail à un particulier, il faut en général…", ["rien du tout", "son accord préalable", "son numéro de téléphone", "l'accord de son employeur"], 1, "En France, le principe est le consentement préalable du particulier."], ["Négociation", "Le prix plancher, c'est…", ["le prix affiché", "le prix le plus bas qu'on peut accepter", "le prix du concurrent", "le prix d'achat"], 1, "En dessous, on ne vend pas : il faut le connaître avant de négocier."], ["Négociation", "Ouvrir une négociation, c'est d'abord…", ["annoncer sa remise maximale", "créer la confiance et faire le point sur les besoins", "parler du concurrent", "faire signer"], 1, "On ne négocie bien qu'après avoir compris l'autre."], ["Négociation", "Un « effet volume », c'est…", ["un meilleur prix si le client commande davantage", "une erreur de livraison", "un produit encombrant", "un type de publicité"], 0, "La quantité est une contrepartie classique à une remise."], ["Négociation", "« C'est votre dernier prix ? » La meilleure réaction :", ["baisser tout de suite", "questionner et rappeler la valeur de l'offre", "quitter la pièce", "tout accepter"], 1, "Comprendre ce qu'il attend, rappeler ce qui est inclus, ne céder qu'en échange de quelque chose."], ["Négociation", "Les conditions de paiement (délai, acompte) font partie…", ["de la négociation", "du merchandising", "de la prospection", "de l'inventaire"], 0, "Elles peuvent servir de monnaie d'échange."], ["Négociation", "Un devis, c'est…", ["un contrat déjà signé", "une proposition de prix écrite et détaillée", "une facture", "un bon de livraison"], 1, "Une fois accepté et signé par le client, il l'engage."], ["Négociation", "Reformuler l'accord en fin de négociation sert à…", ["perdre du temps", "s'assurer que chacun a compris la même chose", "changer l'accord", "impressionner le client"], 1, "Ça évite les malentendus."], ["Négociation", "Un client B2B, c'est…", ["un particulier", "une entreprise ou un professionnel", "un client en ligne", "un client fidèle"], 1, "Business to business : de professionnel à professionnel."], ["Négociation", "Un client B2C, c'est…", ["une entreprise", "un particulier, un consommateur", "un fournisseur", "un concurrent"], 1, "Business to consumer : d'une entreprise vers un particulier."], ["Négociation", "Après une négociation réussie, le suivi sert à…", ["rien", "fidéliser le client et préparer les prochaines ventes", "annuler la vente", "tout renégocier"], 1, "Une relation suivie prépare les affaires suivantes."], ["Relation client", "En attendant les clients, un vendeur se tient…", ["les bras croisés derrière le comptoir", "disponible, ouvert, souriant", "sur son téléphone", "dos aux clients"], 1, "Le client doit sentir qu'il peut s'adresser à lui."], ["Relation client", "Pour parler à un client, on évite…", ["le vouvoiement", "le jargon technique", "le sourire", "les questions"], 1, "Des mots simples, adaptés au client."], ["Relation client", "Avec un client, le vouvoiement est…", ["à éviter", "la règle par défaut", "interdit", "réservé aux personnes âgées"], 1, "On vouvoie, sauf si l'enseigne ou le client propose autre chose."], ["Relation client", "Un client qui attend en caisse…", ["n'a besoin d'aucune attention", "apprécie un regard ou un mot pour patienter", "doit être ignoré", "doit attendre en silence"], 1, "Un simple « Je suis à vous dans un instant » change tout."], ["Relation client", "Garder un client coûte en général…", ["plus cher que d'en trouver un nouveau", "moins cher que d'en trouver un nouveau", "rien du tout", "exactement pareil"], 1, "C'est pourquoi la fidélisation est si importante."], ["Relation client", "Un fichier client sert à…", ["vendre les données", "mieux connaître et suivre ses clients", "remplacer le vendeur", "fixer les prix"], 1, "Il permet de personnaliser la relation, dans le respect du RGPD."], ["Relation client", "L'empathie, en vente, c'est…", ["être d'accord avec tout", "comprendre ce que ressent le client", "pleurer avec lui", "éviter les clients difficiles"], 1, "Se mettre à la place du client pour mieux l'aider."], ["Relation client", "Au téléphone, on commence par…", ["donner le prix", "se présenter et présenter l'enseigne", "raccrocher vite", "parler fort"], 1, "Le client doit savoir à qui il parle."], ["Relation client", "Un client mystère, c'est…", ["un client qui ne parle pas", "une personne envoyée pour évaluer l'accueil et le service", "un client qui vole", "un client sans ticket"], 1, "Ses observations aident le magasin à s'améliorer."], ["Relation client", "Un avis négatif en ligne…", ["s'ignore", "mérite une réponse polie et constructive", "doit être supprimé", "appelle une réponse agacée"], 1, "Une réponse calme montre aux autres clients que l'enseigne écoute."]]);
+QUI.push(...[["J'attire l'attention dans le magasin : présentoir, affiche, stop-rayon.", "La PLV (publicité sur le lieu de vente)"], ["Je suis la longueur d'étagère consacrée à un produit.", "Le linéaire"], ["Je suis la différence entre le prix de vente HT et le prix d'achat HT.", "La marge brute"], ["Je consiste à se renseigner en ligne, puis à acheter en magasin.", "Le ROPO"], ["Je suis une partie du magasin où les clients passent peu.", "La zone froide"], ["Je suis la méthode Caractéristique, Avantage, Preuve.", "La méthode CAP"], ["Je m'occupe du client après l'achat.", "Le service après-vente (SAV)"], ["Je protège les données personnelles des clients en Europe.", "Le RGPD"], ["Je suis un produit qui accompagne l'achat principal.", "La vente complémentaire"], ["Je montre que le client est prêt à acheter.", "Le signal d'achat"]]);
+OUV.push(...[["Vous connaissez notre magasin ?", "Qu'est-ce qui vous amène chez nous aujourd'hui ?"], ["C'est pour vous ?", "Pour qui est cet achat ?"], ["Vous avez déjà eu ce type d'appareil ?", "Quel appareil utilisez-vous aujourd'hui ?"], ["Vous voulez une grande taille ?", "Quelle place avez-vous pour l'installer ?"], ["Vous êtes pressé ?", "Pour quand en avez-vous besoin ?"], ["La couleur vous plaît ?", "Que pensez-vous de cette couleur ?"], ["Vous travaillez avec un fournisseur ?", "Comment vous organisez-vous aujourd'hui pour vos achats ?"], ["Vous êtes le décideur ?", "Qui participe à la décision chez vous ?"], ["Vous avez été satisfait de notre service ?", "Comment s'est passée votre expérience avec nous ?"], ["Vous voulez que je vous rappelle ?", "Quel moment vous conviendrait pour en reparler ?"]]);
+VF.push(...[["Le mot « client » vient du latin.", true, "Il vient du latin cliens, qui désignait une personne placée sous la protection d'un patron."], ["En France, les soldes d'hiver commencent en général en janvier.", true, "Leurs dates sont fixées par la réglementation, et elles débutent en janvier."], ["Un client satisfait parle plus de son expérience qu'un client mécontent.", false, "C'est souvent l'inverse : une mauvaise expérience se raconte plus volontiers. D'où l'importance de bien gérer les réclamations."], ["La TVA est payée par l'entreprise, pas par le client.", false, "C'est le consommateur final qui la paie : l'entreprise la collecte et la reverse à l'État."], ["Un prix affiché engage en principe le commerçant.", true, "En règle générale, le prix affiché doit être appliqué au client."], ["Le code-barres le plus courant sur les produits en Europe s'appelle EAN.", true, "Ce sont les 13 chiffres que l'on voit sous les barres."], ["Le premier hypermarché français a ouvert en 1963.", true, "Il a ouvert à Sainte-Geneviève-des-Bois, dans l'Essonne."], ["Un rayon en désordre donne envie d'acheter.", false, "Un rayon rangé et bien présenté rassure et donne envie d'acheter."], ["« Pas de problème » est la formule la plus rassurante pour un client.", false, "Elle contient le mot « problème ». « Avec plaisir » ou « Bien sûr » sont plus positifs."]]);
+MALADROIT.push(...[["Ah non, ça on ne fait pas.", "Ce n'est pas un produit que nous avons, mais je peux vous proposer…"], ["Vous avez le ticket ?", "Pour que je puisse vous aider au mieux, auriez-vous votre ticket ou votre carte de fidélité ?"], ["Il faut voir avec le service client.", "Je m'en occupe : je contacte le service concerné et je vous tiens au courant."], ["C'est écrit sur l'étiquette.", "Je vous explique : …"], ["Je suis en pause.", "Je vous appelle un collègue tout de suite."], ["Faut pas vous inquiéter.", "Je comprends votre inquiétude, voilà ce que nous allons faire."], ["Pas de problème !", "Avec plaisir !"], ["Votre carte ne passe pas.", "Le paiement n'a pas abouti. On peut réessayer, ou utiliser un autre moyen de paiement."]]);
+ANAG.push(...[["MARGE", "Ce qu'on gagne sur chaque vente"], ["REMISE", "Une réduction de prix"], ["RAYON", "Là où sont rangés les produits"], ["CAISSE", "On y paie"], ["DEVIS", "Une proposition de prix écrite"], ["SOLDES", "Deux fois par an"], ["CONSEIL", "Ce que le client attend du vendeur"], ["ACCUEIL", "Le tout premier contact"]]);
+ABSURDE.push(...[["Je ne peux pas acheter, c'est la pleine lune.", "Je comprends que le moment compte pour vous. Je vous le mets de côté jusqu'à la semaine prochaine ? Quel jour vous arrangerait ?"], ["Votre magasin sent trop bon, ça me déconcentre.", "L'ambiance compte, c'est vrai ! On peut regarder le produit au calme, près de l'entrée. Qu'est-ce qui est le plus important pour vous ?"], ["J'ai rêvé que ce produit me parlait, ça m'inquiète.", "Il vous a fait de l'effet, alors ! Qu'est-ce qui vous inquiète vraiment ? Je peux vous montrer comment il fonctionne."], ["Je n'achète rien qui soit plus grand que mon chien.", "Il fait quelle taille, votre chien ? Il existe une version compacte qui devrait convenir."]]);
+const DUOS=[["Un gamer qui ne sort jamais de chez lui", "veut s'abonner à une salle de sport.", "Besoins possibles : être motivé, ne pas se sentir jugé, des horaires souples. À demander : « Qu'est-ce qui vous donne envie de vous y mettre ? » Argument possible : le suivi de ses progrès, un peu comme dans un jeu."], ["Une influenceuse qui filme tout pour ses abonnés", "achète un aspirateur.", "Besoins possibles : un bel objet, un effet « waouh » à montrer, une démonstration facile à filmer. À demander : « Qu'est-ce que vos abonnés aiment voir ? » Sans oublier ses vrais besoins de ménage."], ["Un étudiant fauché", "veut offrir un cadeau qui impressionne.", "Besoins possibles : un petit budget, un cadeau qui fait plaisir et qui a du sens. À demander : « Qu'est-ce que cette personne aime ? Quel budget avez-vous ? » Argument possible : la personnalisation, le joli paquet, l'attention."], ["Un futur papa très stressé", "achète une poussette.", "Besoins possibles : être rassuré sur la sécurité, la facilité de pliage, la place dans le coffre. À demander : « Qu'est-ce qui vous inquiète le plus ? » Prendre son temps, montrer, faire essayer."], ["Une grand-mère qui découvre le smartphone", "veut une montre connectée.", "Besoins possibles : de la simplicité, un affichage lisible, garder le contact avec ses proches. À demander : « Qu'aimeriez-vous qu'elle fasse pour vous ? » De la patience et une démonstration pas à pas."], ["Un footballeur du dimanche qui se prend pour une star", "achète des chaussures de running.", "Besoins possibles : être valorisé (l'Orgueil, dans SONCAS), un produit « de pro ». À demander : « Vous vous entraînez combien de fois par semaine ? » Valoriser sa passion tout en restant honnête sur le modèle qui lui convient."], ["Quelqu'un qui déménage demain et n'a encore rien acheté", "cherche un matelas.", "Besoins possibles : l'urgence, une livraison rapide, l'enlèvement de l'ancien matelas. À demander : « Pour quand en avez-vous besoin ? » Proposer une solution réaliste sur le délai, sans promettre l'impossible."], ["Un chef cuisinier très exigeant", "choisit une poêle.", "Besoins possibles : performance, matériau, durabilité. Il connaît le sujet. À demander : « Qu'est-ce que vous cuisinez le plus ? » Reconnaître son expertise, parler technique, ne rien inventer."], ["Un ado qui prépare son premier rendez-vous", "achète un parfum.", "Besoins possibles : être rassuré, ne pas se tromper, un budget limité. À demander : « Vous aimez plutôt les odeurs fraîches ou plus douces ? » Faire sentir sur des touches à parfum, rester bienveillant."], ["Un client qui a lu 200 avis en ligne avant de venir", "choisit une machine à café.", "Besoins possibles : être conforté dans son choix, des preuves. À demander : « Qu'avez-vous retenu de vos lectures ? » Compléter ce qu'il sait au lieu de le répéter, proposer une démonstration."], ["Une maman pressée, avec trois enfants qui courent partout dans le magasin,", "cherche un aspirateur.", "Besoins possibles : gagner du temps, un appareil léger et rapide. À demander : « Qu'est-ce qui vous prend le plus de temps à la maison ? » Être efficace : deux questions, une proposition claire."], ["Un fan de séries qui veut transformer son salon en salle de cinéma", "choisit un canapé.", "Besoins possibles : du confort pour de longues soirées, de la place pour les amis, un tissu facile à nettoyer. À demander : « Vous regardez à combien, en général ? » Argumenter sur le confort et l'usage."], ["Un passionné de jardinage qui n'a qu'un balcon", "cherche du matériel de jardin.", "Besoins possibles : peu de place, des pots, des outils compacts, une exposition au soleil à prendre en compte. À demander : « Votre balcon fait quelle taille, il est au soleil ? »"], ["Une étudiante qui part en Erasmus dans une semaine", "achète une valise cabine.", "Besoins possibles : légèreté, solidité, dimensions acceptées en cabine, petit budget. À demander : « Avec quelle compagnie voyagez-vous ? »"], ["Un sportif qui reprend le sport après une blessure", "choisit un vélo d'appartement.", "Besoins possibles : reprendre en douceur, du confort, des réglages simples. À demander : « Qu'est-ce qui compte le plus pour vous pour reprendre ? » Ne faire aucune promesse médicale."], ["Un couple qui ne se met jamais d'accord", "choisit une télévision.", "Besoins possibles : satisfaire les deux. À demander à chacun : « Qu'est-ce qui est important pour vous ? » Récapituler les critères des deux, puis proposer le modèle qui les réunit."], ["Un grand-père qui veut faire plaisir à son petit-fils de 15 ans", "cherche une console de jeux.", "Besoins possibles : comprendre les goûts du petit-fils, être rassuré, respecter un budget. À demander : « À quoi joue-t-il en ce moment ? » Expliquer simplement, sans jargon."], ["Une cliente qui a déjà rendu trois articles cette année", "hésite sur une robe.", "Besoins possibles : peur de se tromper encore. À demander : « Qu'est-ce qui ne vous plaisait pas dans les articles rendus ? » Conseil honnête et essayage."], ["Le patron d'un food truck", "cherche une plancha.", "Besoins possibles : robustesse, montée en température rapide, peu de place, service après-vente réactif. À demander : « Combien de repas servez-vous le midi ? »"], ["Une maîtresse d'école qui prépare la kermesse", "commande des lots pour 200 enfants.", "Besoins possibles : petit budget par lot, grande quantité, livraison à temps. À demander : « Pour quelle date, et avec quel budget par lot ? »"], ["Un youtubeur cuisine qui débute", "choisit un robot cuiseur.", "Besoins possibles : un appareil qui rend bien à l'image, polyvalent, un budget de débutant. À demander : « Quel type de recettes voulez-vous montrer ? »"], ["Un client qui revient de six mois de voyage sans téléphone", "veut un smartphone.", "Besoins possibles : simplicité, mise en service, récupération de ses contacts. À demander : « Qu'est-ce que vous utilisiez avant de partir ? » Proposer de l'aider à le configurer."], ["Une famille qui adopte un chien demain", "achète tout ce qu'il faut pour l'accueillir.", "Besoins possibles : ne rien oublier, conseil, budget. À demander : « Quelle taille fait le chien, il a quel âge ? » C'est le moment idéal pour une vente complémentaire utile, sans en faire trop."], ["Un client qui « ne fait que passer » depuis vingt minutes", "regarde les montres.", "Besoins possibles : il hésite et ne veut pas de pression. À demander, avec douceur : « Vous cherchez une montre pour une occasion particulière ? » Lui laisser de l'espace, revenir avec une information utile."]];
+const decks={};
+let lastDeal=null;
+const deal=(k,arr)=>{let d=decks[k],fresh=false;if(!d||!d.left.length||d.size!==arr.length){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}fresh=!!d;if(d&&a.length>1&&a[0]===d.last)a.push(a.shift());d=decks[k]={left:a,last:d?d.last:null,size:arr.length,n:0}}const x=d.left.shift();d.last=x;d.n++;lastDeal={n:d.n,size:d.size,fresh};return x};
+const nf=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:2});
+const CALC=[
+()=>{const ht=pick([12,18,25,36,45,60,75,120,250]);return["Un article coûte "+nf(ht)+" € HT. Quel est son prix TTC, avec une TVA à 20 % ?",nf(ht*1.2)+" €",nf(ht)+" × 1,20 = "+nf(ht*1.2)+" €"]},
+()=>{const p=pick([30,40,60,80,120,150,200]),r=pick([10,15,20,25,30]);return["Un article à "+nf(p)+" € bénéficie d'une remise de "+r+" %. Quel est le nouveau prix ?",nf(p*(100-r)/100)+" €",nf(p)+" × "+nf((100-r)/100)+" = "+nf(p*(100-r)/100)+" €"]},
+()=>{const n=pick([40,50,80,120,150]),pm=pick([25,32,45,60]);return["Le magasin a réalisé "+nf(n*pm)+" € de chiffre d'affaires avec "+n+" tickets. Quel est le panier moyen ?",nf(pm)+" €",nf(n*pm)+" ÷ "+n+" = "+nf(pm)+" €"]},
+()=>{const v=pick([200,300,400,500,800]),t=pick([10,15,20,25,30,40]);return[v+" visiteurs sont entrés, "+nf(v*t/100)+" ont acheté. Quel est le taux de transformation ?",t+" %",nf(v*t/100)+" ÷ "+v+" × 100 = "+t+" %"]},
+()=>{const pv=pick([50,80,100,120,200]),tm=pick([20,25,30,40,50]),pa=pv*(100-tm)/100;return["Un produit est acheté "+nf(pa)+" € HT et vendu "+nf(pv)+" € HT. Quel est le taux de marque ?",tm+" %","("+nf(pv)+" − "+nf(pa)+") ÷ "+nf(pv)+" × 100 = "+tm+" %"]},
+()=>{const t=pick([40,50,80,100,120]),i=pick([1.5,2,2.5]);return["Le magasin a vendu "+nf(t*i)+" articles sur "+t+" tickets. Quel est l'indice de vente ?",nf(i),nf(t*i)+" ÷ "+t+" = "+nf(i)]}
+];
+const GAMES_R=["Quiz","Calcul express","Qui suis-je ?","Question fermée → ouverte"];
+const GAMES_L=["Vrai ou faux ?","Le vendeur maladroit","Anagrammes","Le client improbable","L'objection absurde"];
+const GAMES=GAMES_R.concat(GAMES_L);
+const QTH=["Tous"].concat([...new Set(QUIZ.map(q=>q[0]))]);
+let game="Quiz",qth="Tous",qcur=null,qused=new Set(),gcur=null;
+const t3=makeTimer($("#tm3"),[1,2,5],1);
+const gc=$("#gcard"),gb=$("#gbtns");
+const reveal=()=>{const a=gc.querySelector(".ans");if(a)a.hidden=false;gc.querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(o.dataset.ok==="1")o.classList.add("good")})};
+const nextFrom=(arr,used)=>{let free=arr.filter(x=>!used.has(x));if(!free.length){used.clear();free=arr}const x=pick(free);used.add(x);return x};
+const renderGame=()=>{
+  const ch=g=>'<button class="chip" aria-pressed="'+(g===game)+'" data-g="'+esc(g)+'">'+esc(g)+'</button>';
+  $("#games").innerHTML='<span class="glab">Pour réviser</span>'+GAMES_R.map(ch).join("")+'<span style="flex-basis:100%"></span><span class="glab">Pour souffler</span>'+GAMES_L.map(ch).join("")+(game==="Quiz"?'<span style="flex-basis:100%"></span>'+QTH.map(t=>'<button class="chip" aria-pressed="'+(t===qth)+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join(""):"");
+  $("#games").querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{game=b.dataset.g;renderGame();nextQ()}));
+  $("#games").querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{qth=b.dataset.t;renderGame();nextQ()}));
+};
+const showCard=(pillTxt,qTxt,inner,ansTitle,ansTxt)=>{
+  const cnt=lastDeal?'<span class="pill y">'+lastDeal.n+' / '+lastDeal.size+'</span>':'';const fr=lastDeal&&lastDeal.fresh&&lastDeal.n===1?'<p class="hint" style="text-align:center;margin:0 0 10px">Toutes les cartes sont passées : on a remélangé le paquet.</p>':'';lastDeal=null;
+  gc.innerHTML='<div class="meta"><span class="pill">'+esc(pillTxt)+'</span>'+cnt+'</div>'+fr+'<p class="q">'+esc(qTxt)+'</p>'+inner+'<div class="ans" hidden><strong>'+esc(ansTitle)+'</strong>'+(ansTxt?'<p style="margin:0">'+esc(ansTxt)+'</p>':"")+'</div>';
+  gc.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{if(o.dataset.ok!=="1")o.classList.add("bad");reveal()}));
+  gb.innerHTML='<button class="btn ghost" id="gRev">Voir la réponse</button><button class="btn red" id="gNext">Question suivante</button>';
+  $("#gRev").addEventListener("click",reveal);$("#gNext").addEventListener("click",nextQ);
+  pop(gc);
+};
+const nextQ=()=>{
+  if(game==="Quiz"){const pool=QUIZ.filter(q=>qth==="Tous"||q[0]===qth);const q=deal("quiz:"+qth,pool);showCard("Quiz · "+q[0],q[1],'<div class="opts">'+q[2].map((o,i)=>'<button class="opt" data-ok="'+(i===q[3]?1:0)+'"><i>'+"ABCD"[i]+'</i><span>'+esc(o)+'</span></button>').join("")+'</div>',"Réponse "+"ABCD"[q[3]]+" : "+q[2][q[3]],q[4])}
+  else if(game==="Calcul express"){const c=deal("CALC",CALC)();lastDeal=null;showCard("Calcul express",c[0],'<p class="hint" style="text-align:center">De tête ou sur papier, en équipe.</p>',c[1],"Calcul : "+c[2])}
+  else if(game==="Qui suis-je ?"){const q=deal("QUI",QUI);showCard("Qui suis-je ?",q[0],'<p class="hint" style="text-align:center">La première équipe qui trouve le terme exact marque le point.</p>',q[1],"")}
+  else if(game==="Vrai ou faux ?"){const q=deal("VF",VF);showCard("Vrai ou faux ?",q[0],'<div class="opts">'+["Vrai","Faux"].map((o,i)=>'<button class="opt" data-ok="'+((i===0)===q[1]?1:0)+'"><i>'+o[0]+'</i><span>'+o+'</span></button>').join("")+'</div>',q[1]?"Vrai !":"Faux !",q[2])}
+  else if(game==="Le vendeur maladroit"){const q=deal("MALADROIT",MALADROIT);showCard("Le vendeur maladroit","« "+q[0]+" »",'<p class="hint" style="text-align:center">Ce vendeur a dit une phrase maladroite. Chaque équipe propose une meilleure formulation, et le groupe choisit sa préférée.</p>',"Par exemple : « "+q[1]+" »","")}
+  else if(game==="Anagrammes"){const q=deal("ANAG",ANAG);showCard("Anagrammes",scramble(q[0]).split("").join(" "),'<p class="hint" style="text-align:center">Remettez les lettres dans l\'ordre pour retrouver un mot de la vente. Indice : '+esc(q[1].toLowerCase())+'.</p>',q[0],"")}
+  else if(game==="Le client improbable"){const q=deal("DUOS",DUOS);showCard("Le client improbable",q[0]+" "+q[1],'<p class="hint" style="text-align:center">Un volontaire joue le vendeur, assis, pendant deux minutes : découvrir le besoin de ce client et adapter ses arguments. Le groupe repère la meilleure trouvaille.</p>',"Des pistes",q[2])}
+  else if(game==="L'objection absurde"){const q=deal("ABSURDE",ABSURDE);showCard("L'objection absurde","« "+q[0]+" »",'<p class="hint" style="text-align:center">Répondez sérieusement, avec les bonnes techniques. Garder son calme face à l\'inattendu, ça s\'entraîne.</p>',"Une réponse possible : « "+q[1]+" »","La méthode : accueillir sans se moquer, questionner pour comprendre ce qu'il y a derrière, répondre, puis vérifier que le client est rassuré.")}
+  else{const q=deal("OUV",OUV);showCard("Question fermée → ouverte","« "+q[0]+" »",'<p class="hint" style="text-align:center">Transformez cette question fermée en question ouverte. Plusieurs réponses sont possibles.</p>',"Par exemple : « "+q[1]+" »","Une question ouverte commence souvent par quoi, comment, pourquoi, quel, qui, où, quand, combien.")}
+};
+let teams=[["Équipe 1",0],["Équipe 2",0]];
+const renderTeams=()=>{$("#teams").innerHTML=teams.map((t,i)=>'<div class="team"><input aria-label="Nom de l\'équipe" value="'+esc(t[0])+'" data-n="'+i+'"><button class="btn ghost sm" data-m="'+i+'" aria-label="Retirer un point">−</button><output>'+t[1]+'</output><button class="btn red sm" data-p="'+i+'" aria-label="Ajouter un point">+</button></div>').join("");
+  $("#teams").querySelectorAll("[data-n]").forEach(x=>x.addEventListener("input",()=>{teams[+x.dataset.n][0]=x.value}));
+  $("#teams").querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{teams[+b.dataset.p][1]++;renderTeams()}));
+  $("#teams").querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{const t=teams[+b.dataset.m];t[1]=Math.max(0,t[1]-1);renderTeams()}));};
+$("#sReset").addEventListener("click",()=>{teams.forEach(t=>t[1]=0);renderTeams()});
+renderTeams();renderGame();nextQ();
+window.__DATA={DUOS,PISTES,PROFIL_TIPS,INTER_TIPS,OBJ_REP,RECL_TIPS,EV_TIPS,SITS,RECL,PROD,J,GRILLES,LV,QUIZ,QUI,OUV,VF,MALADROIT,ANAG,ABSURDE};
+
+const h=location.hash.slice(1);if(VIEWS.includes(h))show(h);
+}
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>

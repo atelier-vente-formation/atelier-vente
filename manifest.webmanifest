@@ -1,0 +1,29 @@
+{
+  "name": "Atelier vente",
+  "short_name": "Atelier vente",
+  "description": "Mises en situation de vente, quiz et jeux pour le titre pro Conseiller de vente et le BTS NDRC.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6ecdd",
+  "theme_color": "#b4532f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
