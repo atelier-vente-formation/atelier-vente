@@ -1,5 +1,5 @@
 // Atelier vente : fonctionnement hors connexion
-const CACHE = "atelier-vente-2026-12-21-2";
+const CACHE = "atelier-vente-2026-12-26-1";
 const ASSETS = [
   "./",
   "index.html",
